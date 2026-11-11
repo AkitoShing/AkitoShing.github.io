@@ -1,0 +1,3918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shane Li (李國誠) — Embedded Systems Engineer</title>
+  <meta name="description" content="Shane Li (李國誠) — Embedded Firmware / Systems Engineer. Edge-to-cloud: STM32, ESP32, FreeRTOS, IoT (LoRa, MQTT, Wi-Fi, Bluetooth), board-level electronics, APIs, and cloud backends." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --background: #0a0a0f;
+      --background-alt: #12121a;
+      --foreground: #fafafa;
+      --muted: #1a1a24;
+      --muted-foreground: #71717a;
+      --accent: #f59e0b;
+      --accent-foreground: #0a0a0f;
+      --accent-muted: rgba(245, 158, 11, 0.15);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.15);
+      --card: rgba(26, 26, 36, 0.6);
+      --card-solid: #1a1a24;
+      --ring: #f59e0b;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
+      --glow-sm: 0 0 20px rgba(245, 158, 11, 0.15);
+      --glow-md: 0 0 40px rgba(245, 158, 11, 0.2);
+      --glow-lg: 0 0 60px rgba(245, 158, 11, 0.25);
+      --border-glow: 0 0 0 1px rgba(245, 158, 11, 0.3), 0 0 20px rgba(245, 158, 11, 0.15);
+
+      --radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --radius-2xl: 1.5rem;
+
+      --font-display: "Space Grotesk", system-ui, sans-serif;
+      --font-body: "Inter", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+
+      --max: 72rem;
+      --ease: ease-out;
+      /* tiny.host (and similar) share bar — set to 0px when self-hosting */
+      --host-banner: 3.5rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 1rem;
+      line-height: 1.65;
+      letter-spacing: 0;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient orbs */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(120px);
+    }
+
+    body::before {
+      width: min(600px, 90vw);
+      height: min(600px, 90vw);
+      top: -12%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(245, 158, 11, 0.035);
+    }
+
+    body::after {
+      width: min(480px, 80vw);
+      height: min(480px, 80vw);
+      bottom: 5%;
+      right: -8%;
+      background: rgba(245, 158, 11, 0.025);
+    }
+
+    @media (max-width: 768px) {
+      body::before { width: 400px; height: 400px; filter: blur(100px); }
+      body::after { width: 320px; height: 320px; filter: blur(100px); }
+    }
+
+    /* Noise overlay */
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.015;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .page { position: relative; z-index: 2; }
+
+    a {
+      color: var(--foreground);
+      text-decoration: none;
+      transition: color 200ms var(--ease);
+    }
+
+    a:hover,
+    a:focus-visible {
+      color: var(--accent);
+      outline: none;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+    }
+
+    .wrap {
+      width: min(100% - 3rem, var(--max));
+      margin-inline: auto;
+    }
+
+    @media (min-width: 768px) {
+      .wrap { width: min(100% - 4rem, var(--max)); }
+    }
+
+    @media (min-width: 1024px) {
+      .wrap { width: min(100% - 6rem, var(--max)); }
+    }
+
+    /* Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 15, 0.75);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 4rem;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--foreground);
+    }
+
+    .brand span { color: var(--accent); }
+
+    .nav-links {
+      display: none;
+      list-style: none;
+      gap: 2rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+    }
+
+    @media (min-width: 768px) {
+      .nav-links { display: flex; }
+    }
+
+    .nav-links a { color: var(--muted-foreground); }
+    .nav-links a:hover,
+    .nav-links a:focus-visible { color: var(--accent); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding: 0.75rem 1.5rem;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      border-radius: var(--radius-lg);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 200ms var(--ease);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+      color: var(--accent-foreground);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--foreground);
+      border: 1px solid var(--border-hover);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: var(--foreground);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 6rem 0 5rem;
+      position: relative;
+      background: radial-gradient(ellipse at top, rgba(245, 158, 11, 0.03) 0%, transparent 50%);
+    }
+
+    @media (min-width: 768px) {
+      .hero { padding: 8rem 0 7rem; }
+    }
+
+    @media (min-width: 1024px) {
+      .hero { padding: 10rem 0 8rem; }
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 4rem;
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      background: var(--accent-muted);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      box-shadow: var(--glow-sm);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+
+    .badge-dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.25rem, 6vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-bottom: 1.5rem;
+      max-width: 14ch;
+    }
+
+    .hero-lead {
+      max-width: 34rem;
+      color: var(--muted-foreground);
+      font-size: clamp(1rem, 2vw, 1.125rem);
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .nda-note {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+      letter-spacing: 0.02em;
+      max-width: 32rem;
+      padding-left: 0.85rem;
+      border-left: 2px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* Glass panel */
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .glass.highlight {
+      border-color: rgba(245, 158, 11, 0.2);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 0 30px rgba(245, 158, 11, 0.15);
+    }
+
+    .hud-title {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.15rem;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .hud-row:last-of-type { border-bottom: 0; }
+    .hud-row span { color: var(--muted-foreground); }
+    .hud-row strong { font-weight: 500; color: var(--foreground); }
+
+    .hud-bar {
+      margin-top: 1.25rem;
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--muted);
+      overflow: hidden;
+    }
+
+    .hud-bar > i {
+      display: block;
+      height: 100%;
+      width: 72%;
+      border-radius: inherit;
+      background: var(--accent);
+      box-shadow: var(--glow-sm);
+    }
+
+    /* About page — coherent layout at all breakpoints */
+    .about-layout {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-areas:
+        "header"
+        "profile"
+        "copy";
+    }
+
+    .about-header { grid-area: header; }
+    .about-profile { grid-area: profile; }
+    .about-copy { grid-area: copy; min-width: 0; }
+
+    .about-header .badge {
+      margin-bottom: 0;
+    }
+
+    .about-profile.profile-card {
+      padding: 1rem 1.1rem;
+    }
+
+    .about-profile .hud-title {
+      margin-bottom: 0.75rem;
+    }
+
+    .about-profile .hud-row {
+      padding: 0.45rem 0;
+      font-size: 0.8rem;
+    }
+
+    .about-profile .hud-bar {
+      margin-top: 0.85rem;
+    }
+
+    /* Compact fact grid on narrow / mid widths */
+    @media (max-width: 899px) {
+      .about-profile.profile-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 1rem;
+        row-gap: 0.55rem;
+        align-items: start;
+      }
+
+      .about-profile .hud-title,
+      .about-profile .hud-bar {
+        grid-column: 1 / -1;
+      }
+
+      .about-profile .hud-title {
+        margin-bottom: 0.15rem;
+      }
+
+      .about-profile .hud-row {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 0.15rem;
+        border-bottom: none;
+        padding: 0.25rem 0;
+      }
+
+      .about-profile .hud-row span {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .about-profile .hud-row strong {
+        font-size: 0.82rem;
+        line-height: 1.35;
+      }
+
+      .about-profile .hud-bar {
+        margin-top: 0.35rem;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .about-layout {
+        grid-template-columns: minmax(0, 1.3fr) minmax(15.5rem, 0.7fr);
+        grid-template-areas:
+          "header profile"
+          "copy profile";
+        column-gap: 2.5rem;
+        row-gap: 1rem;
+        align-items: start;
+      }
+
+      .about-profile.profile-card {
+        position: sticky;
+        top: 0.75rem;
+        padding: 1.35rem 1.4rem;
+      }
+
+      .about-profile .hud-row {
+        padding: 0.65rem 0;
+        font-size: 0.875rem;
+      }
+    }
+
+    .about-copy .hero-lead {
+      margin-bottom: 0.85rem;
+    }
+
+    .about-copy h1 {
+      margin-bottom: 0.9rem;
+    }
+
+    /* Sections */
+    section {
+      padding: 6rem 0;
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      section { padding: 8rem 0; }
+    }
+
+    @media (min-width: 1024px) {
+      section { padding: 10rem 0; }
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .section-head .meta {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted-foreground);
+      letter-spacing: 0.03em;
+    }
+
+    /* Project grid */
+    .project-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 900px) {
+      .project-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+    }
+
+    @media (min-width: 1100px) {
+      .project-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      transition: all 300ms var(--ease);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card.interactive {
+      cursor: pointer;
+    }
+
+    .card.interactive:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .card.interactive:hover {
+      border-color: var(--border-hover);
+      background: rgba(26, 26, 36, 0.8);
+      transform: scale(1.02);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card.featured {
+      border-color: rgba(245, 158, 11, 0.2);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.15), var(--glow-sm);
+    }
+
+    .card.placeholder {
+      border-style: dashed;
+      background: transparent;
+      color: var(--muted-foreground);
+      justify-content: center;
+      min-height: 16rem;
+    }
+
+    .tile-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 0.85rem;
+    }
+
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+      line-height: 1.3;
+    }
+
+    .card > p {
+      color: var(--muted-foreground);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+      flex: 1;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.3rem 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted-foreground);
+    }
+
+    .tile-link {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .tile-link::after {
+      content: "→";
+      transition: transform 200ms var(--ease);
+    }
+
+    .tile-link::after {
+      content: "→";
+      transition: transform 200ms var(--ease);
+    }
+
+    .card.interactive:hover .tile-link::after { transform: translateX(3px); }
+
+    /* Case study */
+    #daq, #panel { scroll-margin-top: 5rem; }
+
+    .detail-hero {
+      display: grid;
+      gap: 2.5rem;
+      margin-bottom: 3rem;
+    }
+
+    @media (min-width: 900px) {
+      .detail-hero {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: stretch;
+        gap: 3rem;
+      }
+    }
+
+    .role-line {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 0.85rem;
+      letter-spacing: 0.02em;
+    }
+
+    .case-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    @media (min-width: 640px) {
+      .stat-row { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stat {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .stat span {
+      font-size: 0.8rem;
+      color: var(--muted-foreground);
+    }
+
+    .diagram-panel {
+      background: var(--background-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .diagram-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      color: var(--muted-foreground);
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(26, 26, 36, 0.5);
+    }
+
+    .diagram-panel svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      padding: 1rem;
+    }
+
+    .split-2 {
+      display: grid;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .split-2 { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    }
+
+    .block {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      transition: all 300ms var(--ease);
+    }
+
+    .block:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .block h4 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      color: var(--foreground);
+    }
+
+    .block ul {
+      list-style: none;
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .block li {
+      font-size: 0.925rem;
+      color: var(--muted-foreground);
+      padding-left: 1rem;
+      position: relative;
+    }
+
+    .block li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+    }
+
+    .panel-box {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .panel-box h4 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-box > p {
+      margin-top: 1.25rem;
+      color: var(--muted-foreground);
+      font-size: 0.95rem;
+    }
+
+    .choices {
+      display: grid;
+      gap: 0.85rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .choice {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      padding: 1.25rem 1.35rem;
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      transition: all 300ms var(--ease);
+    }
+
+    .choice:hover {
+      border-color: rgba(245, 158, 11, 0.25);
+      box-shadow: var(--glow-sm);
+      transform: translateY(-1px);
+    }
+
+    .choice-num {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--accent);
+      padding-top: 0.15rem;
+    }
+
+    .choice h5 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    .choice p {
+      font-size: 0.9rem;
+      color: var(--muted-foreground);
+    }
+
+    .note-box {
+      background: var(--background-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 2.5rem;
+      border-left: 3px solid var(--accent);
+      box-shadow: var(--glow-sm);
+    }
+
+    .note-box p {
+      font-size: 0.925rem;
+      color: var(--muted-foreground);
+    }
+
+    .note-box strong {
+      color: var(--foreground);
+      font-weight: 500;
+    }
+
+    .star-grid {
+      display: grid;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .star-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    }
+
+    .star {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      transition: all 300ms var(--ease);
+    }
+
+    .star:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .star h5 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .star dt {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: 0.75rem;
+    }
+
+    .star dd {
+      font-size: 0.9rem;
+      color: var(--muted-foreground);
+      margin-top: 0.25rem;
+    }
+
+    .stack-cols {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .stack-cols { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    }
+
+    .stack-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .stack-table th,
+    .stack-table td {
+      text-align: left;
+      padding: 0.75rem 0.35rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .stack-table th {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      width: 28%;
+      font-weight: 500;
+    }
+
+    .stack-table td { color: var(--muted-foreground); }
+
+    /* Contact */
+    .contact-card {
+      max-width: 28rem;
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      border-radius: var(--radius-xl);
+      padding: 2rem 1.75rem;
+      box-shadow: var(--border-glow);
+    }
+
+    .contact-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .contact-card > p {
+      color: var(--muted-foreground);
+      font-size: 0.95rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .contact-card .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .contact-card .links a { color: var(--accent); }
+    .contact-card .links a:hover { filter: brightness(1.15); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 0 3.5rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted-foreground);
+    }
+
+    .footer-inner a { color: var(--muted-foreground); }
+    .footer-inner a:hover { color: var(--accent); }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      color: var(--accent);
+      background: var(--accent-muted);
+      padding: 0.1em 0.35em;
+      border-radius: var(--radius-sm);
+    }
+
+
+
+    /* Identity */
+    .identity {
+      margin-bottom: 0.75rem;
+    }
+
+    .identity-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--foreground);
+    }
+
+    .identity-aka {
+      display: block;
+      margin-top: 0.35rem;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      letter-spacing: 0;
+    }
+
+    .identity-aka span {
+      color: var(--foreground);
+    }
+
+    .contact-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.1rem;
+      margin: 1rem 0 0.25rem;
+      font-size: 0.85rem;
+      color: var(--muted-foreground);
+    }
+
+    .contact-strip a {
+      color: var(--muted-foreground);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .contact-strip a:hover {
+      color: var(--accent);
+      border-bottom-color: rgba(245, 158, 11, 0.45);
+    }
+
+    /* Experience / skills / education */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .job {
+      padding: 1.35rem 1.4rem;
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+    }
+
+    .job-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .job-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .job-org {
+      color: var(--muted-foreground);
+      font-size: 0.9rem;
+      margin-top: 0.15rem;
+    }
+
+    .job-dates {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .job ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: var(--muted-foreground);
+      font-size: 0.925rem;
+    }
+
+    .job li + li { margin-top: 0.4rem; }
+
+    .job li strong {
+      color: var(--foreground);
+      font-weight: 500;
+    }
+
+    .skill-grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .skill-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    }
+
+    @media (min-width: 1100px) {
+      .skill-grid { grid-template-columns: 1fr 1fr; gap: 1.75rem; }
+    }
+
+    .skill-block {
+      padding: 1.5rem 1.55rem 1.6rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      min-height: 100%;
+    }
+
+    .skill-block h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .skill-block p {
+      color: var(--muted-foreground);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .skill-block .skill-lead {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--muted-foreground);
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .skill-tags .chip {
+      font-size: 0.75rem;
+      padding: 0.35rem 0.6rem;
+    }
+
+    .pane[data-pane="skills"] .section-head {
+      margin-bottom: 1.75rem;
+    }
+
+    .pane[data-pane="skills"] .skill-grid {
+      gap: 1.35rem;
+    }
+
+    @media (min-width: 768px) {
+      .pane[data-pane="skills"] .skill-grid {
+        gap: 1.65rem;
+      }
+
+      .pane[data-pane="skills"] .skill-block {
+        padding: 1.65rem 1.7rem 1.75rem;
+      }
+
+      .pane[data-pane="skills"] .skill-block-wide {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .edu-grid {
+      display: grid;
+      gap: 1.35rem;
+    }
+
+    @media (min-width: 768px) {
+      .edu-grid { grid-template-columns: 1fr 1fr; gap: 1.65rem; }
+    }
+
+    .edu-card {
+      padding: 1.55rem 1.6rem 1.65rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-height: 100%;
+    }
+
+    .edu-card h3 {
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .edu-card .edu-degree {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--foreground);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .edu-card .edu-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .edu-card p {
+      color: var(--muted-foreground);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .edu-card .edu-highlight {
+      margin-top: 0.25rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .edu-card .edu-highlight strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .edu-card .skill-tags {
+      margin-top: 0.15rem;
+    }
+
+    .pane[data-pane="education"] .section-head {
+      margin-bottom: 1.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .pane[data-pane="education"] .edu-card {
+        padding: 1.75rem 1.8rem 1.85rem;
+      }
+    }
+
+    /* About / capability pipeline */
+    .bio-detail {
+      margin-top: 1.25rem;
+      color: var(--muted-foreground);
+      max-width: 40rem;
+      font-size: 0.975rem;
+      line-height: 1.7;
+    }
+
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.25rem;
+      margin-top: 1.5rem;
+      max-width: 42rem;
+    }
+
+    .pipeline-step {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--foreground);
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.55rem;
+      white-space: nowrap;
+    }
+
+    .pipeline-arrow {
+      color: var(--accent);
+      font-size: 0.75rem;
+      opacity: 0.7;
+      user-select: none;
+    }
+
+    .conn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.9rem;
+    }
+
+    .conn-row .chip {
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    /* Project tabs */
+    .cases-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 1.5rem;
+      padding: 0.35rem;
+      background: rgba(26, 26, 36, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(12px);
+    }
+
+    .cases-sticky-bar {
+      /* mobile: normal flow, no sticky */
+      position: relative;
+      z-index: 1;
+    }
+
+    .cases-sticky-bar .cases-sticky-label {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .pane[data-pane="work"] {
+        padding-top: 0;
+      }
+
+      .pane[data-pane="work"] #projects {
+        padding-top: 1.25rem;
+      }
+
+      .cases-sticky-bar {
+        position: sticky;
+        top: 0;
+        z-index: 16;
+        padding: 0.5rem 0;
+        margin: 0;
+        background: rgba(10, 10, 15, 0.97);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+
+      .cases-sticky-bar .wrap {
+        max-width: var(--max);
+        margin: 0 auto;
+        padding: 0 1.25rem;
+      }
+
+      .cases-sticky-bar .cases-tabs {
+        margin-bottom: 0;
+        background: rgba(26, 26, 36, 0.95);
+        border-color: rgba(245, 158, 11, 0.25);
+      }
+
+      .cases-sticky-bar .cases-sticky-label {
+        display: none;
+      }
+
+      .cases-sticky-bar + .cases-heading {
+        display: none;
+      }
+    }
+
+    .cases-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: all 180ms var(--ease);
+    }
+
+    .cases-tab:hover {
+      color: var(--foreground);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .cases-tab[aria-selected="true"] {
+      color: var(--accent-foreground);
+      background: var(--accent);
+      box-shadow: var(--glow-sm);
+    }
+
+    .cases-tab:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .case-panel[hidden] {
+      display: none !important;
+    }
+
+    .case-panel > .wrap {
+      padding-top: 1.75rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* ========== Swipe deck layout ========== */
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      min-height: 0 !important;
+      overflow: hidden;
+    }
+
+    .page {
+      /* Sit above temporary-host bottom bars (tiny.host, etc.) */
+      height: calc(100% - var(--host-banner));
+      height: calc(100dvh - var(--host-banner));
+      max-height: calc(100dvh - var(--host-banner));
+      max-width: none;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .nav {
+      flex-shrink: 0;
+    }
+
+    .nav-inner {
+      gap: 0.75rem;
+    }
+
+    .nav-links {
+      display: none !important;
+    }
+
+    .primary-tabs {
+      display: flex;
+      flex: 1;
+      justify-content: center;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 0.15rem;
+      scroll-padding-inline: 0.75rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .primary-tabs::-webkit-scrollbar { display: none; }
+
+    .primary-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      transition: all 160ms var(--ease);
+    }
+
+    .primary-tab:hover {
+      color: var(--foreground);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .primary-tab[aria-selected="true"] {
+      color: var(--accent-foreground);
+      background: var(--accent);
+      box-shadow: var(--glow-sm);
+    }
+
+    .nav-cta { display: none; }
+
+    @media (max-width: 767px) {
+      .nav .wrap.nav-inner {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        min-height: 0;
+        gap: 0.45rem;
+        padding-top: 0.65rem;
+        padding-bottom: 0.55rem;
+      }
+
+      .nav .brand {
+        flex-shrink: 0;
+        line-height: 1.2;
+      }
+
+      .primary-tabs {
+        flex: none;
+        width: 100%;
+        max-width: 100%;
+        justify-content: flex-start;
+        gap: 0.35rem;
+        padding: 0.15rem 0.1rem 0.25rem;
+        mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 0.75rem), transparent 100%);
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 0.75rem), transparent 100%);
+      }
+
+      .primary-tab {
+        font-size: 0.78rem;
+        padding: 0.45rem 0.7rem;
+      }
+
+      .edge-hit {
+        width: 14%;
+      }
+    }
+
+    .deck-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .deck {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .deck::-webkit-scrollbar { display: none; }
+
+    .pane {
+      flex: 0 0 100%;
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 1rem 0 6.75rem;
+      box-sizing: border-box;
+    }
+
+    /* Neutralize legacy single-page section padding (6–10rem) inside the deck */
+    .pane section {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    /* Restore readable spacing for top-level blocks (Skills / Education, Projects / Cases, …) */
+    .pane > section {
+      padding-top: 1.25rem;
+      padding-bottom: 1.75rem;
+    }
+
+    .pane > section:first-child {
+      padding-top: 0.65rem;
+    }
+
+    .pane > section + section {
+      margin-top: 0.75rem;
+      padding-top: 2.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .pane .wrap {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    .pane .hero {
+      padding: 0;
+      background: none;
+      border-top: none;
+      margin-top: 0;
+    }
+
+    .pane .hero-grid,
+    .pane .about-layout {
+      align-items: start;
+      gap: 1.25rem;
+    }
+
+    .pane[data-pane="about"] {
+      padding-top: 1.5rem;
+    }
+
+    .pane[data-pane="about"] > section {
+      padding-top: 0.35rem;
+      padding-bottom: 0;
+    }
+
+    .pane[data-pane="about"] .hero h1 {
+      font-size: clamp(1.85rem, 4.2vw, 3.15rem);
+      margin-bottom: 0.85rem;
+      max-width: 16ch;
+    }
+
+    .pane[data-pane="about"] .badge {
+      margin-bottom: 0.85rem;
+    }
+
+    .pane[data-pane="about"] .hero-lead {
+      margin-bottom: 0.65rem;
+    }
+
+    .pane[data-pane="about"] .bio-detail {
+      margin-top: 0.85rem;
+    }
+
+    .pane[data-pane="about"] .pipeline {
+      margin-top: 1.15rem;
+    }
+
+    .pane .section-head {
+      margin-bottom: 1.5rem;
+    }
+
+    .pane .hero-actions { display: none; }
+
+    .deck-chrome {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: end;
+      gap: 0.65rem;
+      padding: 0.85rem 1rem calc(0.85rem + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(10,10,15,0.98) 55%, rgba(10,10,15,0.85) 80%, transparent);
+      pointer-events: none;
+      border-top: 1px solid var(--border);
+    }
+
+    .deck-chrome > * { pointer-events: auto; }
+
+    .deck-nav-btn {
+      appearance: none;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: var(--accent-muted);
+      color: var(--foreground);
+      min-height: 3rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.25;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.1rem;
+      transition: all 160ms var(--ease);
+      max-width: 100%;
+    }
+
+    .deck-nav-btn.next {
+      align-items: flex-end;
+      text-align: right;
+      justify-self: end;
+    }
+
+    .deck-nav-btn .nav-dir {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .deck-nav-btn .nav-name {
+      color: var(--foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 9.5rem;
+    }
+
+    .deck-nav-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.22);
+      box-shadow: var(--glow-sm);
+    }
+
+    .deck-nav-btn:disabled {
+      opacity: 0.28;
+      cursor: default;
+      box-shadow: none;
+      border-color: var(--border);
+      background: var(--muted);
+    }
+
+    .deck-nav-btn:disabled .nav-dir { color: var(--muted-foreground); }
+
+    .deck-mid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 8rem;
+    }
+
+    .deck-mid-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted-foreground);
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    .deck-mid-label strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .deck-dots {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 160ms var(--ease);
+    }
+
+    .deck-dot[aria-current="true"] {
+      width: 1.35rem;
+      background: var(--accent);
+      box-shadow: var(--glow-sm);
+    }
+
+    .deck-hint { display: none; }
+
+    .deck-coach {
+      position: absolute;
+      top: 0.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(26, 26, 36, 0.92);
+      backdrop-filter: blur(10px);
+      color: var(--foreground);
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: var(--glow-sm);
+      white-space: nowrap;
+      animation: coach-in 400ms var(--ease);
+    }
+
+    .deck-coach kbd {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.3rem;
+      border: 1px solid var(--border-hover);
+      background: var(--muted);
+      color: var(--accent);
+    }
+
+    .deck-coach[hidden] { display: none !important; }
+
+    @keyframes coach-in {
+      from { opacity: 0; transform: translate(-50%, -6px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .edge-affordance {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 22;
+      width: 2rem;
+      height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      opacity: 0.55;
+      pointer-events: none;
+      font-size: 1.35rem;
+      text-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+      animation: edge-pulse 2.2s ease-in-out infinite;
+    }
+
+    .edge-affordance.left { left: 0.15rem; }
+    .edge-affordance.right { right: 0.15rem; }
+    .edge-affordance[hidden] { display: none !important; }
+
+    @keyframes edge-pulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.75; }
+    }
+
+    .work-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0 0 1.25rem;
+    }
+
+    .work-subnav .cases-tab {
+      font-size: 0.8rem;
+      padding: 0.5rem 0.85rem;
+    }
+
+    /* cases-tabs spacing restored above */
+
+    .back-to-tabs {
+      position: absolute;
+      right: 1rem;
+      bottom: calc(5.75rem + env(safe-area-inset-bottom));
+      z-index: 28;
+      appearance: none;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: rgba(26, 26, 36, 0.95);
+      color: var(--foreground);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: var(--glow-sm);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 160ms var(--ease);
+    }
+
+    .back-to-tabs:hover {
+      border-color: var(--accent);
+      background: var(--accent-muted);
+      color: var(--accent);
+    }
+
+    .back-to-tabs.is-visible {
+      display: inline-flex;
+    }
+
+    @media (min-width: 900px) {
+      .back-to-tabs {
+        right: 1.5rem;
+        bottom: calc(6.25rem + env(safe-area-inset-bottom));
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 0.85rem 1.35rem;
+        min-height: 3rem;
+        border-width: 1.5px;
+        box-shadow: var(--glow-md);
+      }
+
+      /* Sticky bar covers tab access on desktop — keep FAB as secondary, larger */
+      .back-to-tabs.is-visible {
+        display: inline-flex;
+      }
+    }
+
+    .edge-hit {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 20%;
+      z-index: 18;
+      border: none;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      background: transparent;
+      appearance: none;
+    }
+
+    .edge-hit.left { left: 0; }
+    .edge-hit.right { right: 0; }
+
+    .edge-hit:hover {
+      background: linear-gradient(to right, rgba(245, 158, 11, 0.1), transparent);
+    }
+
+    .edge-hit.right:hover {
+      background: linear-gradient(to left, rgba(245, 158, 11, 0.1), transparent);
+    }
+
+    .edge-hit:disabled {
+      cursor: default;
+      background: transparent !important;
+      pointer-events: none;
+    }
+
+    .edge-hit:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+
+    .edge-affordance {
+      pointer-events: none;
+      z-index: 19;
+    }
+
+
+    footer.site-foot { display: none; }
+
+    @media (min-width: 768px) {
+      .primary-tab { font-size: 0.875rem; padding: 0.55rem 1rem; }
+      .deck-nav-btn .nav-name { max-width: 12rem; }
+      .edge-affordance { width: 2.5rem; font-size: 1.6rem; }
+    }
+
+    @media (max-width: 767px) {
+      .deck-coach { font-size: 0.72rem; padding: 0.4rem 0.7rem; }
+      .deck-nav-btn { min-height: 2.75rem; padding: 0.45rem 0.65rem; font-size: 0.75rem; }
+      .deck-nav-btn .nav-name { max-width: 5.5rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .edge-affordance { animation: none; opacity: 0.5; }
+      .deck-coach { animation: none; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="page">
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#about" data-go-pane="about">Shane<span>.</span></a>
+        <div class="primary-tabs" role="tablist" aria-label="Main sections">
+          <button type="button" class="primary-tab" role="tab" id="ptab-about" data-pane="about" aria-selected="true">About</button>
+          <button type="button" class="primary-tab" role="tab" id="ptab-experience" data-pane="experience" aria-selected="false">Experience</button>
+          <button type="button" class="primary-tab" role="tab" id="ptab-work" data-pane="work" aria-selected="false">Case Study</button>
+          <button type="button" class="primary-tab" role="tab" id="ptab-skills" data-pane="skills" aria-selected="false">Skills</button>
+          <button type="button" class="primary-tab" role="tab" id="ptab-education" data-pane="education" aria-selected="false">Education</button>
+          <button type="button" class="primary-tab" role="tab" id="ptab-contact" data-pane="contact" aria-selected="false">Contact</button>
+        </div>
+      </div>
+    </header>
+
+        <main class="deck-shell">
+      <div class="deck-coach" id="deck-coach" role="status">
+        Swipe or click left / right edges · <kbd>←</kbd> <kbd>→</kbd>
+      </div>
+      <div class="edge-affordance left" id="edge-left" aria-hidden="true">‹</div>
+      <div class="edge-affordance right" id="edge-right" aria-hidden="true">›</div>
+      <button type="button" class="edge-hit left" id="edge-hit-left" aria-label="Previous section"></button>
+      <button type="button" class="edge-hit right" id="edge-hit-right" aria-label="Next section"></button>
+      <button type="button" class="back-to-tabs" id="back-to-tabs" aria-label="Back to case study tabs">↑ Case tabs</button>
+      <div class="deck" id="deck" tabindex="0" aria-label="Portfolio sections — swipe or use previous and next">
+
+        <section class="pane" id="about" data-pane="about" aria-labelledby="ptab-about">
+      <section class="hero">
+        <div class="wrap about-layout">
+          <header class="about-header">
+            <div class="identity">
+              <p class="identity-name">Shane Li</p>
+              <span class="identity-aka"><span>李國誠</span> · Li Kwok Shing</span>
+            </div>
+            <div class="badge">
+              <span class="badge-dot" aria-hidden="true"></span>
+              Embedded Firmware Engineer · Edge-to-cloud
+            </div>
+          </header>
+
+          <aside class="glass highlight profile-card about-profile" aria-label="Profile snapshot">
+            <p class="hud-title">Profile</p>
+            <div class="hud-row"><span>Role</span><strong>Embedded Firmware Eng.</strong></div>
+            <div class="hud-row"><span>Experience</span><strong>3y industry · 1y freelance</strong></div>
+            <div class="hud-row"><span>Education</span><strong>BEng Electronic &amp; Comm.</strong></div>
+            <div class="hud-row"><span>Languages</span><strong>Cantonese · Mandarin · EN</strong></div>
+            <div class="hud-bar" aria-hidden="true"><i></i></div>
+          </aside>
+
+          <div class="about-copy">
+            <h1>End-to-end embedded systems — MCU to cloud</h1>
+            <p class="hero-lead">
+              Embedded firmware engineer with IoT and electronics depth: solution architecture,
+              board-level design, RTOS firmware, protocols, host APIs, and cloud backends.
+            </p>
+            <p class="bio-detail">
+              <strong style="color:var(--foreground);font-weight:500;">~3 years</strong> production firmware at Lascar (STM32, EFM32, ESP32),
+              then <strong style="color:var(--foreground);font-weight:500;">~1 year freelancing</strong> (since Sep 2025) on client embedded / IoT work.
+              Earlier: ~2 years part-time IoT at 2Fi, plus a Sengital engineering internship.
+              Comfortable across the stack — from microcontroller and low-voltage board design to
+              gateways, PC hosts, and cloud services — with hands-on LoRa, MQTT, Wi‑Fi, and Bluetooth.
+              Targeting project engineering / technical ownership of connected products.
+            </p>
+            <div class="contact-strip">
+              <a href="mailto:samuelxx100799@gmail.com">samuelxx100799@gmail.com</a>
+              <a href="https://linkedin.com/in/shane-lks/" rel="noopener" target="_blank">linkedin.com/in/shane-lks</a>
+            </div>
+            <div class="pipeline" aria-label="Delivery stack">
+              <span class="pipeline-step">Solution architecture</span>
+              <span class="pipeline-arrow" aria-hidden="true">→</span>
+              <span class="pipeline-step">Product definition</span>
+              <span class="pipeline-arrow" aria-hidden="true">→</span>
+              <span class="pipeline-step">Board design</span>
+              <span class="pipeline-arrow" aria-hidden="true">→</span>
+              <span class="pipeline-step">Firmware</span>
+              <span class="pipeline-arrow" aria-hidden="true">→</span>
+              <span class="pipeline-step">Protocols</span>
+              <span class="pipeline-arrow" aria-hidden="true">→</span>
+              <span class="pipeline-step">APIs</span>
+              <span class="pipeline-arrow" aria-hidden="true">→</span>
+              <span class="pipeline-step">Cloud backend</span>
+            </div>
+            <div class="conn-row" aria-label="Connectivity">
+              <span class="chip">LoRa</span>
+              <span class="chip">MQTT</span>
+              <span class="chip">Wi‑Fi</span>
+              <span class="chip">Bluetooth</span>
+              <span class="chip">Industrial Ethernet / UDP</span>
+              <span class="chip">Serial / UART</span>
+            </div>
+            <div class="hero-actions" style="margin-top:1.75rem;">
+              <a class="btn btn-primary" href="#projects">View projects</a>
+              <a class="btn btn-outline" href="#cases">Case studies</a>
+            </div>
+            <p class="nda-note">
+              NDA-safe public case studies — anonymized product wording, no proprietary schemas.
+            </p>
+          </div>
+        </div>
+      </section>
+        </section>
+
+        <section class="pane" id="experience-pane" data-pane="experience" aria-labelledby="ptab-experience">
+      <section id="experience">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Experience</h2>
+            <span class="meta">2019 – Present</span>
+          </div>
+          <div class="timeline">
+            <article class="job">
+              <div class="job-head">
+                <div>
+                  <div class="job-title">Freelance Embedded / Systems Engineer</div>
+                  <div class="job-org">Independent · after leaving Lascar · client &amp; own products</div>
+                </div>
+                <div class="job-dates">Sep 2025 – Present</div>
+              </div>
+              <ul>
+                <li>Full-stack delivery on client and own products: firmware first, plus board-level work where needed — circuit design, component sourcing, PCB layout (KiCad / EasyEDA), prototype soldering, and small-batch production (e.g. JLCPCB).</li>
+                <li><strong>LoRa sensor network (P04)</strong> — hub + node firmware and boards; open-radio TDMA, phone commissioning, TLS cloud ingest; prototype through small production (~100 pcs).</li>
+                <li><strong>Floorline (P05)</strong> — school caretaker scheduling software (web + AI tool layer on HTTP API); designed for a later staff mobile app and NFC checkout.</li>
+                <li>Two further client engagements covered under <strong>NDA</strong> (firmware / embedded systems; details not listed publicly).</li>
+              </ul>
+            </article>
+
+            <article class="job">
+              <div class="job-head">
+                <div>
+                  <div class="job-title">Embedded Firmware Engineer</div>
+                  <div class="job-org">Lascar Electronic (HK) Limited · ~3 years industry</div>
+                </div>
+                <div class="job-dates">Sep 2022 – Sep 2025</div>
+              </div>
+              <ul>
+                <li>Developed production IoT / embedded firmware across <strong>STM32</strong>, <strong>EFM32</strong>, and <strong>ESP32</strong> using STM HAL, ESP‑IDF, FreeRTOS, and TCP/IP stacks.</li>
+                <li>Designed and delivered a <strong>handheld high-speed data logger</strong> for heavy-machinery diagnostics: multi-channel analog, digital, frequency, and CAN inputs at ~1&nbsp;ksps, with TCP/IP streaming to a central <strong>i.MX8</strong> processor.</li>
+                <li>On the logger <strong>IO board</strong> (with senior review): circuit design, component list, PCB layout, and prototype build; supported production bring-up. Manufacturing docs (BoM, build specs, change notes) and third-party compliance testing.</li>
+              </ul>
+            </article>
+
+            <article class="job">
+              <div class="job-head">
+                <div>
+                  <div class="job-title">Engineering Intern</div>
+                  <div class="job-org">Sengital Limited · internship</div>
+                </div>
+                <div class="job-dates">Jun 2021 – Aug 2022</div>
+              </div>
+              <ul>
+                <li>Final-year project for the company: low-cost baseball training camera — captured <strong>400×296 @ 120&nbsp;fps</strong> and streamed over TCP with a custom application protocol.</li>
+                <li>Built a <strong>Laravel / PHP</strong> backend and API for multi-device face-recognition door locks (attendance + remote unlock).</li>
+                <li>Implemented human-presence sensing for office automation.</li>
+              </ul>
+            </article>
+
+            <article class="job">
+              <div class="job-head">
+                <div>
+                  <div class="job-title">IoT Solution Specialist</div>
+                  <div class="job-org">2Fi Business Solutions Limited · part-time · ~2 years</div>
+                </div>
+                <div class="job-dates">Feb 2019 – Aug 2020</div>
+              </div>
+              <ul>
+                <li>R&amp;D on industrial IoT solutions and factory resource monitoring / data-acquisition systems.</li>
+                <li>Initiated system design for a Smart Maintenance System and an Emergency Incident Sensing Communication System (EIS_CommS).</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+        </section>
+
+        <section class="pane" id="work" data-pane="work" aria-labelledby="ptab-work">
+      <section id="projects">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Projects</h2>
+            <span class="meta">5 projects</span>
+          </div>
+
+          <div class="project-grid">
+            <article class="card interactive featured" data-open-case="daq" tabindex="0" role="link" aria-label="Open Industrial Multi-Channel DAQ case study">
+              <p class="tile-tag">P01 · Embedded systems</p>
+              <h3>Industrial Multi-Channel DAQ</h3>
+              <p>
+                Cortex-M7 IO firmware, dual-image OTA bootloader, and a Linux
+                bridge that connects operator UI to field devices for live streams,
+                CSV logging, and remote updates.
+              </p>
+              <div class="chip-row">
+                <span class="chip">STM32H7</span>
+                <span class="chip">FreeRTOS</span>
+                <span class="chip">LwIP / UDP</span>
+                <span class="chip">CAN FD</span>
+                <span class="chip">TFTP OTA</span>
+                <span class="chip">Linux C</span>
+              </div>
+              <span class="tile-link" aria-hidden="true">Open case study</span>
+            </article>
+
+            <article class="card interactive featured" data-open-case="panel" tabindex="0" role="link" aria-label="Open Fire-Protection Control Panel case study">
+              <p class="tile-tag">P02 · Embedded firmware</p>
+              <h3>Fire-Protection Control Panel</h3>
+              <p>
+                STM32G0 firmware for a residential sprinkler control panel: field I/O
+                monitoring, pump/valve outputs, alarm &amp; fault handling, automated test
+                sequences, LCD/keypad operator UI, and flash-backed settings — with an
+                optional SDL PC simulator to speed bring-up.
+              </p>
+              <div class="chip-row">
+                <span class="chip">STM32G0</span>
+                <span class="chip">I/O monitor</span>
+                <span class="chip">Test mode</span>
+                <span class="chip">LCD menu</span>
+                <span class="chip">Flash NVS</span>
+                <span class="chip">SDL sim</span>
+              </div>
+              <span class="tile-link" aria-hidden="true">Open case study</span>
+            </article>
+
+            <article class="card interactive featured" data-open-case="cal" tabindex="0" role="link" aria-label="Open DAC calibrator case study">
+              <p class="tile-tag">P03 · Precision instrumentation</p>
+              <h3>DAC + Lab DVM Voltage Calibrator</h3>
+              <p>
+                Middleware calibrator: mass-produce one base DAC board, swap power stages for
+                different V/I ranges. First stage ±40&nbsp;V / 100&nbsp;mA; new product needs
+                (e.g. 0–100&nbsp;V) → fab another stage. Control and DVM precision stay;
+                envelope depends on the stage — vs buying another SN&nbsp;8310-class source.
+              </p>
+              <div class="chip-row">
+                <span class="chip">ESP32 / IDF</span>
+                <span class="chip">±40 V / 100 mA</span>
+                <span class="chip">Modular stage</span>
+                <span class="chip">DVM loop</span>
+                <span class="chip">PID trim</span>
+                <span class="chip">CAL profile</span>
+              </div>
+              <span class="tile-link" aria-hidden="true">Open case study</span>
+            </article>
+
+            <article class="card interactive featured" data-open-case="sennet" tabindex="0" role="link" aria-label="Open LoRa sensor network case study">
+              <p class="tile-tag">P04 · Freelance · IoT / LoRa</p>
+              <h3>LoRa sensor network</h3>
+              <p>
+                One end-to-end field solution: ESP32 hub, STM32 sensor nodes, phone captive-portal
+                setup, collision-aware LoRa TDMA on an open radio, and TLS-encrypted cloud ingest —
+                field-capable prototype / trial.
+              </p>
+              <div class="chip-row">
+                <span class="chip">ESP32 / IDF</span>
+                <span class="chip">STM32L0</span>
+                <span class="chip">LoRa E22</span>
+                <span class="chip">FreeRTOS</span>
+                <span class="chip">Anti-collision TDMA</span>
+                <span class="chip">Captive portal</span>
+                <span class="chip">TLS / HTTPS</span>
+                <span class="chip">Field trial</span>
+              </div>
+              <span class="tile-link" aria-hidden="true">Open case study</span>
+            </article>
+
+            <article class="card interactive featured" data-open-case="floorline" tabindex="0" role="link" aria-label="Open Floorline school ops case study">
+              <p class="tile-tag">P05 · Freelance · Scheduling software · Oct 2026 –</p>
+              <h3>Floorline — school caretaker scheduling</h3>
+              <p>
+                Live duty schedule for school caretakers: roster, shift hours, routine templates,
+                day patterns, timeline planner, and school-calendar activity tasks. Includes a
+                manager-facing AI tool layer (MCP) on the HTTP API with confirm-before-write.
+                Designed so a later staff mobile app and NFC checkout can use the same data model.
+              </p>
+              <div class="chip-row">
+                <span class="chip">Next.js</span>
+                <span class="chip">React</span>
+                <span class="chip">TypeScript</span>
+                <span class="chip">Prisma / MySQL</span>
+                <span class="chip">MCP / HTTP API</span>
+                <span class="chip">Staff app (later)</span>
+                <span class="chip">NFC checkout (later)</span>
+              </div>
+              <span class="tile-link" aria-hidden="true">Open case study</span>
+            </article>
+          </div>
+        </div>
+      </section>
+<section id="cases" aria-label="Case studies">
+        <div class="cases-sticky-bar" id="cases-sticky">
+          <div class="wrap" id="cases-tabs-anchor">
+            <p class="cases-sticky-label">Case studies</p>
+            <div class="cases-tabs" role="tablist" aria-label="Select project">
+              <button type="button" class="cases-tab" role="tab" id="tab-daq" aria-controls="daq" data-panel="daq" aria-selected="true">P01 · Industrial DAQ</button>
+              <button type="button" class="cases-tab" role="tab" id="tab-panel" aria-controls="panel" data-panel="panel" aria-selected="false">P02 · Control panel</button>
+              <button type="button" class="cases-tab" role="tab" id="tab-cal" aria-controls="cal" data-panel="cal" aria-selected="false">P03 · Calibrator</button>
+              <button type="button" class="cases-tab" role="tab" id="tab-sennet" aria-controls="sennet" data-panel="sennet" aria-selected="false">P04 · LoRa network</button>
+              <button type="button" class="cases-tab" role="tab" id="tab-floorline" aria-controls="floorline" data-panel="floorline" aria-selected="false">P05 · Floorline</button>
+            </div>
+          </div>
+        </div>
+        <div class="wrap cases-heading">
+          <div class="section-head">
+            <h2>Case studies</h2>
+            <span class="meta">Click a card above or a tab</span>
+          </div>
+        </div>
+
+      <section id="daq" class="case-panel" role="tabpanel" aria-labelledby="tab-daq">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Industrial Multi-Channel DAQ</h2>
+            <span class="meta">P01 · Edge · RTOS · Linux bridge</span>
+          </div>
+
+          <div class="detail-hero">
+            <div>
+              <p class="role-line">Role · Embedded / firmware engineer</p>
+              <h3 class="case-title">MCU firmware + Linux bridge for industrial acquisition</h3>
+              <p style="color:var(--muted-foreground);max-width:36rem;">
+                Field sensors need industrial-rate sampling, time alignment, streaming
+                to a central processor for logging and UI, plus field firmware updates
+                that do not brick devices.
+              </p>
+              <div class="stat-row">
+                <div class="stat">
+                  <strong>~1 kHz</strong>
+                  <span>Analog sample class</span>
+                </div>
+                <div class="stat">
+                  <strong>A/B</strong>
+                  <span>Fail-safe OTA images</span>
+                </div>
+                <div class="stat">
+                  <strong>x86+ARM</strong>
+                  <span>Host server targets</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-panel" aria-label="System architecture diagram">
+              <div class="diagram-label">Architecture · sensors → MCU → Linux → UI</div>
+              <svg viewBox="0 0 420 340" role="img">
+                <rect x="120" y="12" width="180" height="52" rx="10" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+                <text x="210" y="36" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">Sensors / actuators</text>
+                <text x="210" y="52" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="11">pressure · flow · temp · CAN</text>
+
+                <line x1="210" y1="64" x2="210" y2="90" stroke="#f59e0b" stroke-width="2"/>
+                <circle cx="210" cy="94" r="3" fill="#f59e0b"/>
+
+                <rect x="70" y="104" width="280" height="72" rx="12" fill="#12121a" stroke="rgba(245,158,11,0.25)"/>
+                <text x="210" y="132" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">IO Controller · MCU + RTOS</text>
+                <text x="210" y="152" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="11">sample · condition · pack · config</text>
+
+                <line x1="210" y1="176" x2="210" y2="202" stroke="#f59e0b" stroke-width="2"/>
+                <text x="226" y="196" fill="#71717a" font-family="JetBrains Mono,monospace" font-size="10">Ethernet</text>
+                <circle cx="210" cy="206" r="3" fill="#f59e0b"/>
+
+                <rect x="70" y="216" width="280" height="72" rx="12" fill="#12121a" stroke="rgba(255,255,255,0.08)"/>
+                <text x="210" y="244" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">Main Processor · Linux</text>
+                <text x="210" y="264" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="11">UI commands · parse · CSV · OTA</text>
+
+                <line x1="210" y1="288" x2="210" y2="308" stroke="#f59e0b" stroke-width="2"/>
+                <rect x="130" y="312" width="160" height="22" rx="8" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+                <text x="210" y="327" text-anchor="middle" fill="#fafafa" font-family="Inter,sans-serif" font-size="11">Operator UI</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="block">
+              <h4>What shipped</h4>
+              <ul>
+                <li>Real-time multi-channel IO firmware (analog AFE, frequency/encoder, CAN FD, power, relays)</li>
+                <li>Low-latency path from sample interrupts to Ethernet streaming</li>
+                <li>Fail-safe dual-image OTA with metadata, CRC, activation, rollback</li>
+                <li>Linux C multi-socket bridge: registry, JSON control, binary parse, CSV, live preview</li>
+                <li>Flash config/calibration (NVS), console tooling, production image packaging</li>
+                <li><strong>Hardware (IO board)</strong> — circuit design, component list, PCB layout, and prototype soldering (KiCad / EasyEDA), with senior review on a large project. Helped with production bring-up. Not the Linux processor board.</li>
+              </ul>
+            </div>
+            <div class="block">
+              <h4>Reliability focus</h4>
+              <ul>
+                <li>Heartbeats and reconnect behavior under industrial networks</li>
+                <li>Power-fault reporting and session-aware gating of transmits</li>
+                <li>Lossy-stream awareness via sequence tracking and drop metrics</li>
+                <li>Control plane vs high-rate data plane separation</li>
+                <li>Lab UI simulator for bring-up without full HMI hardware</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h4>Control plane vs data plane</h4>
+            <svg viewBox="0 0 900 180" role="img" aria-label="Two plane networking diagram" style="width:100%;height:auto;">
+              <rect x="20" y="30" width="200" height="120" rx="12" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+              <text x="120" y="70" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">IO Node</text>
+              <text x="120" y="95" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="12">MCU · RTOS</text>
+              <text x="120" y="120" text-anchor="middle" fill="#f59e0b" font-family="Inter,sans-serif" font-size="12">Acquisition / config</text>
+
+              <line x1="220" y1="70" x2="380" y2="70" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="300" y="58" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="11">DATA · binary</text>
+
+              <line x1="220" y1="120" x2="380" y2="120" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-dasharray="5 4"/>
+              <text x="300" y="145" text-anchor="middle" fill="#71717a" font-family="JetBrains Mono,monospace" font-size="11">CONTROL</text>
+
+              <rect x="390" y="30" width="220" height="120" rx="12" fill="#12121a" stroke="rgba(245,158,11,0.25)"/>
+              <text x="500" y="70" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Linux Bridge</text>
+              <text x="500" y="95" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="12">parse · log · OTA</text>
+              <text x="500" y="120" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="12">registry · sessions</text>
+
+              <line x1="610" y1="90" x2="700" y2="90" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+
+              <rect x="710" y="45" width="170" height="90" rx="12" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+              <text x="795" y="90" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Operator UI</text>
+              <text x="795" y="112" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="12">JSON API</text>
+            </svg>
+            <p>
+              Config and human commands stay on a structured control path.
+              High-rate samples use a compact binary data path so logging is not text-serializing every sample.
+            </p>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Design choices</h2>
+            <span class="meta">Interview-ready</span>
+          </div>
+          <div class="choices">
+            <div class="choice">
+              <div class="choice-num">01</div>
+              <div>
+                <h5>Split control vs data plane</h5>
+                <p>Keep operator/config traffic separate from continuous measurement streams for latency and clarity.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">02</div>
+              <div>
+                <h5>Direct sample-path streaming</h5>
+                <p>Prefer immediate send from the acquisition path over deep buffers; detect gaps with sequence counters rather than forcing TCP semantics on every sample.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">03</div>
+              <div>
+                <h5>Fail-safe field updates</h5>
+                <p>Retain a known-good image; validate metadata and CRC before activate; bootloader owns selection and rollback on boot failure.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">04</div>
+              <div>
+                <h5>Host as bridge, not a god UI</h5>
+                <p>Linux service owns sockets, registry, files, and update state; UI talks a stable API; simulator accelerates lab bring-up.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">05</div>
+              <div>
+                <h5>Hardware/software co-design</h5>
+                <p>Shared physical channels (e.g. analog vs frequency) need explicit configuration conflict rules on the firmware side.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Challenges</h2>
+            <span class="meta">STAR sketches</span>
+          </div>
+          <div class="star-grid">
+            <article class="star">
+              <h5>Real-time streaming under RTOS</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Sample interrupts must not stall behind logging work.</dd>
+                <dt>Action</dt>
+                <dd>Separated session/control state from the sample send path; gated transmits on session-active; paused control heartbeats while streaming.</dd>
+                <dt>Result</dt>
+                <dd>Predictable live streaming for industrial logging and UI preview.</dd>
+              </dl>
+            </article>
+            <article class="star">
+              <h5>Field updates without brick risk</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Industrial installs need remote firmware with recovery.</dd>
+                <dt>Action</dt>
+                <dd>Metadata-bearing images, CRC checks, inactive-slot programming, bootloader activation and rollback.</dd>
+                <dt>Result</dt>
+                <dd>Recoverable update story suitable for production deployment.</dd>
+              </dl>
+            </article>
+            <article class="star">
+              <h5>Multi-target host software</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Same server logic for PC lab and ARM embedded MPU.</dd>
+                <dt>Action</dt>
+                <dd>Isolated build trees, cross-toolchain, static deps where needed, UI simulator for protocol bring-up.</dd>
+                <dt>Result</dt>
+                <dd>Faster iteration without full UI hardware in the loop.</dd>
+              </dl>
+            </article>
+            <article class="star">
+              <h5>Conversion at the right layer</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Timers yield ticks; UI needs Hz, duty, counts.</dd>
+                <dt>Action</dt>
+                <dd>Stream raw measurement ticks; host applies shared range/timer model for engineering units.</dd>
+                <dt>Result</dt>
+                <dd>Lighter MCU path and easier host-side conversion tests.</dd>
+              </dl>
+            </article>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Stack</h2>
+            <span class="meta">Safe to list publicly</span>
+          </div>
+          <div class="stack-cols">
+            <div class="block">
+              <h4>Embedded</h4>
+              <table class="stack-table">
+                <tbody>
+                  <tr><th>MCU</th><td>STM32H7, Cortex-M7, HAL / CubeIDE</td></tr>
+                  <tr><th>RTOS</th><td>FreeRTOS — tasks, queues, mutexes, timers, ISR boundaries</td></tr>
+                  <tr><th>Net</th><td>Ethernet, LwIP, UDP, CAN FD</td></tr>
+                  <tr><th>IO</th><td>SPI AFE, timers (PWM / encoder / counter), ADC, DMA</td></tr>
+                  <tr><th>Update</th><td>OTA, TFTP, dual-image activation + rollback</td></tr>
+                  <tr><th>Board</th><td>IO board · KiCad / EasyEDA · prototype (with senior)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="block">
+              <h4>Host / systems</h4>
+              <table class="stack-table">
+                <tbody>
+                  <tr><th>Language</th><td>C · Linux user-space</td></tr>
+                  <tr><th>Build</th><td>Native + ARM64 cross-compile</td></tr>
+                  <tr><th>Services</th><td>Multi-port UDP, device registry, sessions</td></tr>
+                  <tr><th>Data</th><td>Binary parse, CSV logging, live vs recorded</td></tr>
+                  <tr><th>UI bridge</th><td>JSON control API, lab simulator</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel" class="case-panel" role="tabpanel" aria-labelledby="tab-panel" hidden>
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Fire-Protection Control Panel</h2>
+            <span class="meta">P02 · MCU firmware · field I/O</span>
+          </div>
+
+          <div class="detail-hero">
+            <div>
+              <p class="role-line">Role · Embedded firmware engineer</p>
+              <h3 class="case-title">STM32 control-panel firmware for residential sprinkler systems</h3>
+              <p style="color:var(--muted-foreground);max-width:36rem;">
+                Product firmware on STM32G0 that watches field sensors, drives pump and valve
+                outputs, raises fire/fault indications, walks technicians through automated
+                system tests, and exposes configuration through an on-panel LCD and membrane keypad.
+              </p>
+              <div class="stat-row">
+                <div class="stat">
+                  <strong>8 / 6</strong>
+                  <span>Monitored inputs / control outputs</span>
+                </div>
+                <div class="stat">
+                  <strong>Test FSM</strong>
+                  <span>Multi-step pump / pressure / flow check</span>
+                </div>
+                <div class="stat">
+                  <strong>LCD UI</strong>
+                  <span>Menus · status · service flows</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-panel" aria-label="Panel firmware architecture">
+              <div class="diagram-label">Firmware architecture · field I/O → application → operator face</div>
+              <svg viewBox="0 0 420 340" role="img">
+                <rect x="20" y="18" width="170" height="88" rx="10" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+                <text x="105" y="48" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">Field inputs</text>
+                <text x="105" y="68" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="10">flow · pressure · level</text>
+                <text x="105" y="86" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="10">valves · softstart · phase</text>
+
+                <rect x="230" y="18" width="170" height="88" rx="10" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+                <text x="315" y="48" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">Control outputs</text>
+                <text x="315" y="68" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="10">pump · drain · PDV</text>
+                <text x="315" y="86" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="10">fire / fault alarms</text>
+
+                <line x1="105" y1="106" x2="105" y2="128" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="315" y1="106" x2="315" y2="128" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="105" y1="128" x2="315" y2="128" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="210" y1="128" x2="210" y2="148" stroke="#f59e0b" stroke-width="2"/>
+
+                <rect x="55" y="152" width="310" height="100" rx="12" fill="#12121a" stroke="rgba(245,158,11,0.3)"/>
+                <text x="210" y="180" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">Application firmware · STM32G0</text>
+                <text x="210" y="202" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="11">monitor · control · alarms · test mode</text>
+                <text x="210" y="222" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="11">menus · settings · RTC · flash storage</text>
+                <text x="210" y="240" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="10">event loop · screen handlers</text>
+
+                <line x1="210" y1="252" x2="210" y2="274" stroke="#f59e0b" stroke-width="2"/>
+
+                <rect x="90" y="278" width="240" height="48" rx="10" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+                <text x="210" y="300" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">Operator face</text>
+                <text x="210" y="316" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="10">character LCD · keypad · status LEDs</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="block">
+              <h4>Sensing &amp; actuation</h4>
+              <ul>
+                <li>Multi-channel input monitoring for flow, pressure, level, valve position, soft-starter fail, and phase fail</li>
+                <li>Input state classification (normal / active / open / short) for fault discrimination</li>
+                <li>Control outputs for pump, drain valve, pressure-related actuators, and fire/fault alarm lines</li>
+                <li>System status aggregation for home-screen and LED indicators (power, fire, fault, pump, testing)</li>
+              </ul>
+            </div>
+            <div class="block">
+              <h4>Safety logic &amp; test mode</h4>
+              <ul>
+                <li>Alarm and fault handling paths with mute / acknowledge style operator actions</li>
+                <li>Automated multi-step test sequence: drain → pressure drop → pump → flow checks → restore → pass/fail</li>
+                <li>Timed state machine with progress UI and per-step failure reasons</li>
+                <li>Manual and scheduled auto-test entry points from the panel</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="block">
+              <h4>On-panel operator UI</h4>
+              <ul>
+                <li>Character LCD presentation layer with custom glyphs where needed</li>
+                <li>Menu manager + screen handlers for home, config, datetime, service, and test flows</li>
+                <li>Membrane keypad model: navigate, OK / long-press, TEST / MUTE / HOME function keys</li>
+                <li>Passcode-gated service areas and structured settings editing</li>
+              </ul>
+            </div>
+            <div class="block">
+              <h4>Persistence &amp; configuration</h4>
+              <ul>
+                <li>Flash-backed settings with integrity checks and versioned storage</li>
+                <li>Load on boot, explicit save on confirmed menu changes, defaults on corruption</li>
+                <li>RTC / datetime support for status display and timed behaviours</li>
+                <li>Config tooling hooks for panel parameters without exposing proprietary schemas publicly</li>
+                <li><strong>Hardware</strong> — one board: circuit design, component sourcing, PCB layout, prototype soldering, and production support (KiCad / EasyEDA · JLCPCB)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Design choices</h2>
+            <span class="meta">Firmware-first</span>
+          </div>
+          <div class="choices">
+            <div class="choice">
+              <div class="choice-num">01</div>
+              <div>
+                <h5>Separate monitor vs control modules</h5>
+                <p>Input monitoring, output actuation, and UI stay in distinct application modules so alarm logic is not tangled with menu rendering.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">02</div>
+              <div>
+                <h5>Test mode as an explicit state machine</h5>
+                <p>Pump/pressure/flow verification is a timed sequence with clear pass/fail per step — easier to validate than ad-hoc button scripts.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">03</div>
+              <div>
+                <h5>Operator UX on the device itself</h5>
+                <p>LCD + keypad is the primary HMI for installers and service; menus, progress, and status LEDs are first-class firmware features.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">04</div>
+              <div>
+                <h5>Safe settings persistence</h5>
+                <p>Flash settings use integrity checks and fallback defaults so a bad write does not brick configuration after power loss.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Challenges</h2>
+            <span class="meta">STAR · firmware</span>
+          </div>
+          <div class="star-grid">
+            <article class="star">
+              <h5>Trustworthy field I/O discrimination</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Panel must tell “active”, “open”, and “short” apart — not just on/off — for sprinkler sensors and interlocks.</dd>
+                <dt>Action</dt>
+                <dd>Built dedicated input-monitoring paths that classify channel states and feed system status / fault reporting.</dd>
+                <dt>Result</dt>
+                <dd>Operators see meaningful fault indications instead of ambiguous binary trips.</dd>
+              </dl>
+            </article>
+            <article class="star">
+              <h5>Automated pump / pressure test coverage</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Installers need a repeatable way to prove pump, flow, and pressure response without a manual checklist.</dd>
+                <dt>Action</dt>
+                <dd>Implemented a multi-step test state machine with timed waits, progress UI, and per-step failure reasons.</dd>
+                <dt>Result</dt>
+                <dd>Manual and auto-test entry points run the same verified sequence on the panel.</dd>
+              </dl>
+            </article>
+            <article class="star">
+              <h5>Serviceable on-device configuration</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Settings must survive power cycles and remain editable by technicians in the field.</dd>
+                <dt>Action</dt>
+                <dd>Flash-backed settings with integrity checks, versioning, explicit save from menus, and default recovery.</dd>
+                <dt>Result</dt>
+                <dd>Configuration is durable and recoverable without a PC tool for routine changes.</dd>
+              </dl>
+            </article>
+            <article class="star">
+              <h5>Faster bring-up without forking firmware</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Menu and control logic needed iteration when hardware was scarce.</dd>
+                <dt>Action</dt>
+                <dd>Added an optional SDL/HAL host simulator that runs the same <code>App/</code> sources for UI and logic dry-runs.</dd>
+                <dt>Result</dt>
+                <dd>Desktop bring-up accelerated UX changes; MCU remained the product under test for timing and peripherals.</dd>
+              </dl>
+            </article>
+          </div>
+
+          <div class="panel-box">
+            <h4>Supporting tool · PC simulation (secondary)</h4>
+            <p style="margin-top:0;margin-bottom:1rem;color:var(--muted-foreground);">
+              Simulation is a development aid for this firmware — not the product. An SDL2 host
+              face and HAL overrides let the same application sources run on a PC for menu
+              walkthroughs, fault injection, and early reviews when boards are unavailable.
+            </p>
+            <div class="choices" style="margin-bottom:0;">
+              <div class="choice">
+                <div class="choice-num">·</div>
+                <div>
+                  <h5>Shared <code>App/</code> sources</h5>
+                  <p>No duplicated business logic — only drivers/HAL are stubbed or SDL-backed.</p>
+                </div>
+              </div>
+              <div class="choice">
+                <div class="choice-num">·</div>
+                <div>
+                  <h5>SDL operator face</h5>
+                  <p>LCD viewport, keypad, LEDs, and I/O indicators for visual dry-runs of firmware behaviour.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Stack</h2>
+            <span class="meta">Firmware · with optional host sim</span>
+          </div>
+          <div class="stack-cols">
+            <div class="block">
+              <h4>Embedded product</h4>
+              <table class="stack-table">
+                <tbody>
+                  <tr><th>MCU</th><td>STM32G0 · CubeIDE / HAL</td></tr>
+                  <tr><th>I/O</th><td>Multi-channel input monitor · pump/valve/alarm outputs</td></tr>
+                  <tr><th>Logic</th><td>Alarms · faults · automated test state machine · system status</td></tr>
+                  <tr><th>UI</th><td>Character LCD · membrane keypad · status LEDs · menu/screen handlers</td></tr>
+                  <tr><th>Storage</th><td>Flash settings with integrity checks · RTC / datetime</td></tr>
+                  <tr><th>Board</th><td>Circuit · PCB · prototype · production (KiCad / EasyEDA · JLCPCB)</td></tr>
+                  <tr><th>Domain</th><td>Residential fire-protection sprinkler control panel</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="block">
+              <h4>Optional host tooling</h4>
+              <table class="stack-table">
+                <tbody>
+                  <tr><th>Purpose</th><td>Accelerate UI/logic bring-up when hardware is limited</td></tr>
+                  <tr><th>Sim core</th><td>HAL overrides · GPIO / ADC / RTC stubs · CMake host build</td></tr>
+                  <tr><th>Face</th><td>SDL2 LCD/keypad/LED visualization of the same App behaviour</td></tr>
+                  <tr><th>Rule</th><td>Product truth remains the MCU firmware build</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cal" class="case-panel" role="tabpanel" aria-labelledby="tab-cal" hidden>
+        <div class="wrap">
+          <div class="section-head">
+            <h2>DAC + Lab DVM Voltage Calibrator</h2>
+            <span class="meta">P03 · Instrumentation · modular stage</span>
+          </div>
+
+          <div class="detail-hero">
+            <div>
+              <p class="role-line">Role · Embedded firmware / instrumentation</p>
+              <h3 class="case-title">Closed-loop calibrator with swappable power stages</h3>
+              <p style="color:var(--muted-foreground);max-width:36rem;">
+                Middleware calibrator: a reusable base DAC board (MCU, DAC, DVM link, host)
+                plus swappable power stages. Mass-produce the DAC board cheaply; when another
+                product needs a different range (e.g. 0–100&nbsp;V), fab that stage only —
+                control firmware and DVM-referenced precision stay; output envelope depends
+                on the power stage. First application:
+                <strong style="color:var(--foreground);font-weight:500;">±40&nbsp;V at 100&nbsp;mA</strong>.
+                Closed-loop against a trusted lab DVM as an alternative architecture to buying
+                another <strong style="color:var(--foreground);font-weight:500;">AOIP SN&nbsp;8310</strong>-class
+                voltage/current standard.
+              </p>
+              <div class="stat-row">
+                <div class="stat">
+                  <strong>±40 V</strong>
+                  <span>100 mA first power stage</span>
+                </div>
+                <div class="stat">
+                  <strong>1 DAC board</strong>
+                  <span>Mass-produced base</span>
+                </div>
+                <div class="stat">
+                  <strong>N stages</strong>
+                  <span>Fab per V/I range</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-panel" aria-label="Calibrator control loop">
+              <div class="diagram-label">Control loop · host setpoint → DAC/power → DVM measure → PID trim</div>
+              <svg viewBox="0 0 420 330" role="img">
+                <rect x="120" y="14" width="180" height="44" rx="10" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+                <text x="210" y="34" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">PC host</text>
+                <text x="210" y="48" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="10">set voltage · mode · gains</text>
+
+                <line x1="210" y1="58" x2="210" y2="78" stroke="#f59e0b" stroke-width="2"/>
+
+                <rect x="70" y="82" width="280" height="70" rx="12" fill="#12121a" stroke="rgba(245,158,11,0.3)"/>
+                <text x="210" y="110" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">ESP-IDF calibrator controller</text>
+                <text x="210" y="130" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="11">command parser · DAC drive · PID task</text>
+
+                <line x1="140" y1="152" x2="140" y2="176" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="280" y1="152" x2="280" y2="176" stroke="#f59e0b" stroke-width="2"/>
+
+                <rect x="40" y="180" width="160" height="64" rx="10" fill="#1a1a24" stroke="rgba(245,158,11,0.25)"/>
+                <text x="120" y="204" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">Swappable stage</text>
+                <text x="120" y="222" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="10">e.g. ±40 V / 100 mA</text>
+
+                <rect x="220" y="180" width="160" height="64" rx="10" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+                <text x="300" y="208" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">Lab DVM</text>
+                <text x="300" y="226" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="10">UART measure stream</text>
+
+                <line x1="120" y1="244" x2="120" y2="268" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                <line x1="300" y1="244" x2="300" y2="268" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="120" y1="268" x2="300" y2="268" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="210" y1="268" x2="210" y2="286" stroke="#f59e0b" stroke-width="2"/>
+
+                <rect x="95" y="290" width="230" height="28" rx="8" fill="#1a1a24" stroke="rgba(245,158,11,0.25)"/>
+                <text x="210" y="309" text-anchor="middle" fill="#fafafa" font-family="Inter,sans-serif" font-size="11">PID closes the loop on measured voltage</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="block">
+              <h4>Operating modes</h4>
+              <ul>
+                <li><strong>Direct mode</strong> — map the requested voltage to a first DAC code using the known reference / scale and update the output stage</li>
+                <li><strong>PID mode</strong> — keep reading the lab DVM; controller trims DAC output until measured voltage matches the setpoint</li>
+                <li><strong>CAL mode (in development)</strong> — sweep / sample with the DVM in-loop, record error, and build a calibration profile so later operation can approximate the setpoint without continuous DVM feedback</li>
+                <li>Host-tunable PID gains, ramp, and filter parameters for different load / range behaviour</li>
+              </ul>
+            </div>
+            <div class="block">
+              <h4>Why it exists</h4>
+              <ul>
+                <li>Many labs already own a trusted, well-calibrated high-precision DVM</li>
+                <li>Buying another lab-grade programmable source (e.g. AOIP SN&nbsp;8310 class) just to emit accurate DC is expensive</li>
+                <li>Reuse the DVM as the accuracy reference while a DAC + modular power stage sources V/I under firmware control</li>
+                <li><strong>Middleware reuse:</strong> one base DAC / control board pairs with different power stages — new product range (e.g. 0–100&nbsp;V) means fab another stage, not redesign the controller</li>
+                <li>Mass-produce the same DAC board cheaply; control firmware and closed-loop precision stay common (output envelope depends on the power stage)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="block">
+              <h4>Modular power stage</h4>
+              <ul>
+                <li>Split: <strong>base DAC board</strong> (MCU, DAC, DVM link, host) + <strong>swappable power stage</strong> (V/I envelope)</li>
+                <li>Control software and DVM-referenced precision remain; capability / range track the stage you attach</li>
+                <li><strong>First application:</strong> ±40&nbsp;V, 100&nbsp;mA bipolar voltage source path</li>
+                <li>Example next SKU: need 0–100&nbsp;V for another product → fab that power stage only; reuse the same DAC board in volume</li>
+                <li><strong>Hardware</strong> — base DAC board and power stage: circuit design, component sourcing, PCB layout, and prototype soldering (KiCad / EasyEDA · JLCPCB). Prototype stage — not in production yet</li>
+              </ul>
+            </div>
+            <div class="block">
+              <h4>Competitive context</h4>
+              <ul>
+                <li>Bench competitors include precision DC voltage/current standards such as the <strong>AOIP SN&nbsp;8310</strong></li>
+                <li>Those instruments are turnkey, wide-range, high-accuracy sources — and priced accordingly</li>
+                <li>This project explores a different architecture: host + firmware + DAC + <em>your</em> trusted DVM + a range-specific power stage</li>
+                <li>Honest framing: not a drop-in SN&nbsp;8310 clone — a modular calibrator approach that leverages existing lab metrology</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="block">
+              <h4>Firmware responsibilities</h4>
+              <ul>
+                <li>ESP-IDF / FreeRTOS tasks for DVM acquisition and PID updates (notify-driven loop)</li>
+                <li>SPI drive of a precision DAC; output enable and gain-path control via digital trim</li>
+                <li>UART link to the lab meter for continuous voltage readings</li>
+                <li>Serial command interface from a PC host: setpoint, mode select, PID tuning, gain, passthrough meter commands</li>
+              </ul>
+            </div>
+            <div class="block">
+              <h4>Closed-loop story</h4>
+              <ul>
+                <li>Host: <em>set V</em> → firmware stores setpoint and either writes DAC directly or arms PID</li>
+                <li>DVM task parses measured voltage and wakes the control task</li>
+                <li>PID computes a correction from measured vs setpoint and updates DAC output</li>
+                <li>Future CAL profile stores learned error so open-loop / profiled drive can approach accuracy without the meter online</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Design choices</h2>
+            <span class="meta">Instrumentation mindset</span>
+          </div>
+          <div class="choices">
+            <div class="choice">
+              <div class="choice-num">01</div>
+              <div>
+                <h5>Trust the meter, not the DAC alone</h5>
+                <p>Initial DAC code is a starting guess; accuracy comes from closing the loop on a calibrated DVM reading.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">02</div>
+              <div>
+                <h5>Separate direct vs closed-loop modes</h5>
+                <p>Direct mode for fast open-loop set; PID mode when you need the output to match the meter despite gain/offset/load error.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">03</div>
+              <div>
+                <h5>Learn a profile for offline use (CAL)</h5>
+                <p>While the DVM is available, capture error vs setpoint; later apply the profile so production or repetitive tests need less live metrology.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">04</div>
+              <div>
+                <h5>Host-driven bench workflow</h5>
+                <p>PC issues setpoints and mode changes; firmware owns real-time DAC/DVM timing so the loop stays deterministic under FreeRTOS.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">05</div>
+              <div>
+                <h5>Swap the power stage, keep the brain</h5>
+                <p>Mass-produce one base DAC board; fab a new power stage when a product needs another range (e.g. 0–100&nbsp;V). Control and DVM precision stay; envelope depends on the stage.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Challenges</h2>
+            <span class="meta">STAR sketches</span>
+          </div>
+          <div class="star-grid">
+            <article class="star">
+              <h5>Accurate voltage without a second lab PSU</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Need a controllable precision source for product calibration, but a second metrology-grade supply is costly when a trusted DVM already exists — and different products need different V/I ranges.</dd>
+                <dt>Action</dt>
+                <dd>Split middleware into a reusable DAC/control board plus swappable power stages; closed-loop against the lab meter under ESP-IDF.</dd>
+                <dt>Result</dt>
+                <dd>Same DAC board mass-produced cheaply; new ranges (e.g. 0–100&nbsp;V) by fabbing another stage — control and DVM precision remain, envelope depends on the stage.</dd>
+              </dl>
+            </article>
+            <article class="star">
+              <h5>First-shot vs converged accuracy</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Open-loop DAC codes alone drift from the true output due to reference, gain path, and load.</dd>
+                <dt>Action</dt>
+                <dd>Implemented direct drive for the initial estimate, then a PID path that updates DAC from live DVM samples.</dd>
+                <dt>Result</dt>
+                <dd>Operators can choose speed (direct) or meter-matched accuracy (PID) per test step.</dd>
+              </dl>
+            </article>
+            <article class="star">
+              <h5>Realtime measure → correct loop</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Meter readings and DAC updates must stay coordinated without blocking the host command path.</dd>
+                <dt>Action</dt>
+                <dd>FreeRTOS tasks: DVM acquisition notifies the PID task; mutex protects DAC SPI transactions.</dd>
+                <dt>Result</dt>
+                <dd>Closed-loop updates stay event-driven from fresh measurements.</dd>
+              </dl>
+            </article>
+            <article class="star">
+              <h5>CAL profile for DVM-free repeats</h5>
+              <dl>
+                <dt>Situation</dt>
+                <dd>Keeping a lab meter in every production loop is impractical even if it is ideal for characterization.</dd>
+                <dt>Action</dt>
+                <dd>Designing a CAL mode to record setpoint vs measured error and store a correction profile (in development).</dd>
+                <dt>Result</dt>
+                <dd>Path toward accurate-enough open-loop / profiled drive after an offline characterization pass.</dd>
+              </dl>
+            </article>
+          </div>
+
+          <div class="note-box">
+            <p>
+              <strong>Status note:</strong> Closed-loop direct and PID operation are the working core.
+              CAL-mode error profiling for DVM-free operation is called out as <em>in development</em> —
+              honest about maturity on a public portfolio.
+            </p>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Stack</h2>
+            <span class="meta">Safe to list publicly</span>
+          </div>
+          <div class="stack-cols">
+            <div class="block">
+              <h4>Controller &amp; converters</h4>
+              <table class="stack-table">
+                <tbody>
+                  <tr><th>MCU</th><td>ESP32 · ESP-IDF · FreeRTOS</td></tr>
+                  <tr><th>DAC</th><td>Precision SPI DAC (e.g. LTC2601-class) + output enable</td></tr>
+                  <tr><th>Analog</th><td>Modular / swappable power stage (first: ±40&nbsp;V, 100&nbsp;mA)</td></tr>
+                  <tr><th>Meter</th><td>Lab DVM over UART (remote / measure stream)</td></tr>
+                  <tr><th>Board</th><td>Base + stage · KiCad / EasyEDA · JLCPCB · prototype</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="block">
+              <h4>Control &amp; host</h4>
+              <table class="stack-table">
+                <tbody>
+                  <tr><th>Modes</th><td>Direct DAC · PID closed-loop · CAL profile (WIP)</td></tr>
+                  <tr><th>Control</th><td>MiniPID-style controller · tunable P/I/D · ramp / filter</td></tr>
+                  <tr><th>Host</th><td>Serial command interface for setpoint, mode, gains</td></tr>
+                  <tr><th>Positioning</th><td>One cheap DAC board × many stages; DVM precision; alt to SN&nbsp;8310-class sources</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sennet" class="case-panel" role="tabpanel" aria-labelledby="tab-sennet" hidden>
+        <div class="wrap">
+          <div class="section-head">
+            <h2>LoRa sensor network</h2>
+            <span class="meta">P04 · One solution · Field trial</span>
+          </div>
+
+          <div class="detail-hero">
+            <div>
+              <p class="role-line">Role · Freelance embedded / IoT · client project</p>
+              <h3 class="case-title">One LoRa field solution — hub through cloud</h3>
+              <p style="color:var(--muted-foreground);max-width:36rem;">
+                A single system, not separate gadgets: ESP32 hub + STM32 nodes share a LoRa air
+                interface. LoRa is an open radio — collisions happen if everyone transmits at once —
+                so the hub runs a TDMA schedule to keep the medium orderly. The hub alone talks
+                HTTPS to the cloud API.
+                Status: <strong style="color:var(--foreground);font-weight:500;">field-capable prototype / trial</strong>.
+              </p>
+              <div class="stat-row">
+                <div class="stat">
+                  <strong>Open radio</strong>
+                  <span>LoRa · collision risk</span>
+                </div>
+                <div class="stat">
+                  <strong>TDMA</strong>
+                  <span>Shared-medium access</span>
+                </div>
+                <div class="stat">
+                  <strong>Hub → API</strong>
+                  <span>Nodes stay on LoRa</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-panel" aria-label="LoRa sensor network architecture">
+              <div class="diagram-label">Open LoRa medium · TDMA avoids collisions · Hub alone → cloud API</div>
+              <svg viewBox="0 0 420 280" role="img">
+                <!-- Phone -->
+                <rect x="16" y="24" width="100" height="56" rx="10" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+                <text x="66" y="48" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">Phone</text>
+                <text x="66" y="64" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">captive portal</text>
+
+                <line x1="116" y1="52" x2="148" y2="52" stroke="#f59e0b" stroke-width="2"/>
+                <text x="132" y="44" text-anchor="middle" fill="#f59e0b" font-family="Inter,sans-serif" font-size="8">Wi‑Fi</text>
+
+                <!-- Hub (single) -->
+                <rect x="150" y="18" width="140" height="68" rx="10" fill="#1a1a24" stroke="rgba(245,158,11,0.45)"/>
+                <text x="220" y="46" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">ESP32 hub</text>
+                <text x="220" y="64" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">LoRa + Wi‑Fi + HTTPS</text>
+
+                <line x1="290" y1="52" x2="322" y2="52" stroke="#f59e0b" stroke-width="2"/>
+                <text x="306" y="44" text-anchor="middle" fill="#f59e0b" font-family="Inter,sans-serif" font-size="8">HTTPS</text>
+
+                <!-- Cloud API -->
+                <rect x="324" y="24" width="80" height="56" rx="10" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+                <text x="364" y="48" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">Cloud API</text>
+                <text x="364" y="64" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">batch upload</text>
+
+                <!-- LoRa open medium domain -->
+                <rect x="40" y="110" width="340" height="150" rx="14" fill="rgba(245,158,11,0.04)" stroke="rgba(245,158,11,0.28)" stroke-dasharray="5 4"/>
+                <text x="210" y="132" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="10">Open LoRa radio · collision risk</text>
+                <text x="210" y="148" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">TDMA: coordinated access so transmissions do not stack</text>
+
+                <!-- link hub into radio domain -->
+                <line x1="220" y1="86" x2="220" y2="110" stroke="#f59e0b" stroke-width="2"/>
+                <text x="252" y="102" fill="#f59e0b" font-family="Inter,sans-serif" font-size="8">↔ LoRa</text>
+
+                <!-- Nodes under hub -->
+                <rect x="55" y="168" width="100" height="50" rx="8" fill="#12121a" stroke="rgba(255,255,255,0.1)"/>
+                <text x="105" y="190" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="11" font-weight="600">STM32 node</text>
+                <text x="105" y="206" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">T+H sensor</text>
+
+                <rect x="170" y="168" width="100" height="50" rx="8" fill="#12121a" stroke="rgba(255,255,255,0.1)"/>
+                <text x="220" y="190" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="11" font-weight="600">STM32 node</text>
+                <text x="220" y="206" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">synced TX</text>
+
+                <rect x="285" y="168" width="80" height="50" rx="8" fill="#12121a" stroke="rgba(255,255,255,0.1)"/>
+                <text x="325" y="190" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="11" font-weight="600">Node…</text>
+                <text x="325" y="206" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">star only</text>
+
+                <line x1="105" y1="168" x2="220" y2="110" stroke="#f59e0b" stroke-width="1.4" opacity="0.85"/>
+                <line x1="220" y1="168" x2="220" y2="110" stroke="#f59e0b" stroke-width="1.6"/>
+                <line x1="325" y1="168" x2="220" y2="110" stroke="#f59e0b" stroke-width="1.4" opacity="0.85"/>
+
+                <text x="210" y="246" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">Purpose of TDMA: share the open medium without collisions — not “reserved update channels”</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="block">
+              <h4>What it does</h4>
+              <ul>
+                <li><strong>Hub (ESP32 / ESP-IDF)</strong> — E22 LoRa, FreeRTOS TDMA scheduler, SNTP, NVS, setup AP + captive portal, HTTPS POST to the cloud API</li>
+                <li><strong>Node (STM32L0 v2)</strong> — HDC2010 temperature + humidity; syncs to the hub schedule and transmits without stomping other nodes</li>
+                <li><strong>Phone</strong> — provision Wi‑Fi, LoRa channel, pairing, and registry from the captive portal</li>
+                <li><strong>Cloud</strong> — hub-only HTTPS API for batches (host kept private on this page)</li>
+              </ul>
+            </div>
+            <div class="block">
+              <h4>Why this shape</h4>
+              <ul>
+                <li>LoRa is an <strong>open shared radio</strong> — if nodes transmit freely, collisions wipe packets</li>
+                <li>TDMA exists to <strong>coordinate airtime and reduce collisions</strong>, not to market “dedicated data-update channels”</li>
+                <li>Star topology: hub owns the schedule and the cloud link; nodes stay on LoRa</li>
+                <li>Hub↔cloud uses <strong>TLS/HTTPS</strong> for end-to-end encryption on the ingest path</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="block">
+              <h4>Operator &amp; field behaviours</h4>
+              <ul>
+                <li>First-boot open setup AP + captive portal; long-press re-opens setup later</li>
+                <li>RGB hub LED for setup / pairing / running / fault (cyan = healthy)</li>
+                <li>Node pairing from the web UI or hub/node button; time-boxed join then back to the operational channel</li>
+                <li>Cloud base URL stored in NVS and applied on reboot</li>
+              </ul>
+            </div>
+            <div class="block">
+              <h4>What I delivered</h4>
+              <ul>
+                <li>Hub firmware: LoRa TDMA schedule, node registry, Wi‑Fi STA/AP, captive-portal setup, TLS cloud ingest</li>
+                <li>Node firmware: beacon sync, sensor sample, scheduled LoRa uplink, pairing listen</li>
+                <li>Commissioning UX: phone-based Wi‑Fi / channel / pairing without a PC tool</li>
+                <li>End-to-end path: field reading → hub → encrypted HTTPS API</li>
+                <li><strong>Hardware (hub + node)</strong> — circuit design, component sourcing, PCB layout, prototype soldering, and a small production batch (~100 pcs through JLCPCB). Tools: KiCad / EasyEDA</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Design choices</h2>
+            <span class="meta">How the solution is shaped</span>
+          </div>
+          <div class="choices">
+            <div class="choice">
+              <div class="choice-num">01</div>
+              <div>
+                <h5>One system, three roles</h5>
+                <p>Hub, sensor nodes, and phone setup are one product. Nodes sense and radio; the hub schedules the air and owns the cloud link; the phone only commissions.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">02</div>
+              <div>
+                <h5>TDMA because LoRa is open</h5>
+                <p>Anyone can collide on the same channel. A hub-driven TDMA schedule keeps transmissions from stacking — coordination for a shared medium, not a feature sold as private “update slots.”</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">03</div>
+              <div>
+                <h5>Star radio, hub gateway</h5>
+                <p>Nodes talk only to the hub over LoRa. The hub talks to the cloud API over Wi‑Fi. No mesh routing story; LoRa and Wi‑Fi are separate radios with separate jobs.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">04</div>
+              <div>
+                <h5>Encrypt the cloud path</h5>
+                <p>Hub→API uses TLS/HTTPS so ingest is encrypted end-to-end. That is secure networking know-how — not a claim about saving LoRa airtime.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Stack</h2>
+            <span class="meta">Layers of the solution</span>
+          </div>
+          <div class="stack-cols">
+            <div class="block">
+              <h4>Field side</h4>
+              <table class="stack-table">
+                <tbody>
+                  <tr><th>Node MCU</th><td>STM32L051 · Cube HAL</td></tr>
+                  <tr><th>Sensors</th><td>HDC2010 temperature + humidity</td></tr>
+                  <tr><th>Air link</th><td>Ebyte E22 LoRa · star to hub</td></tr>
+                  <tr><th>Medium access</th><td>Hub-timed TDMA (collision avoidance on open LoRa)</td></tr>
+                  <tr><th>Board</th><td>Hub + node · KiCad / EasyEDA · JLCPCB (~100 pcs)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="block">
+              <h4>Hub &amp; backhaul</h4>
+              <table class="stack-table">
+                <tbody>
+                  <tr><th>Hub MCU</th><td>ESP32 · ESP-IDF · FreeRTOS · NVS · SNTP</td></tr>
+                  <tr><th>Radios</th><td>LoRa (nodes) · Wi‑Fi STA/AP (setup + cloud)</td></tr>
+                  <tr><th>Commissioning</th><td>Captive-portal setup · pairing · RGB status LED</td></tr>
+                  <tr><th>Cloud</th><td>HTTPS API · TLS end-to-end (host private here)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="floorline" class="case-panel" role="tabpanel" aria-labelledby="tab-floorline" hidden>
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Floorline</h2>
+            <span class="meta">P05 · Oct 2026 – Present · Scheduling software</span>
+          </div>
+
+          <div class="detail-hero">
+            <div>
+              <p class="role-line">Role · Freelance full-stack · Hong Kong primary-school admin client</p>
+              <h3 class="case-title">Caretaker duty scheduling — live board replaces paper</h3>
+              <p style="color:var(--muted-foreground);max-width:36rem;">
+                Replace paper duty-assignment sheets and ad-hoc spreadsheets with a live schedule
+                for school caretakers: who is on duty, which posts are covered, school-calendar
+                prep and clean tasks, leave, and Saturday crews. Solo build with the site manager
+                (early Oct 2026 – ongoing).
+                Status: <strong style="color:var(--foreground);font-weight:500;">working manager software</strong>
+                (web UI + AI tool layer on the HTTP API). Designed for a later staff mobile app and
+                <strong style="color:var(--foreground);font-weight:500;">NFC checkout</strong> on the same data model (not shipped).
+              </p>
+              <div class="stat-row">
+                <div class="stat">
+                  <strong>Core</strong>
+                  <span>Roster · board · day plan</span>
+                </div>
+                <div class="stat">
+                  <strong>AI tools</strong>
+                  <span>HTTP API · confirm writes</span>
+                </div>
+                <div class="stat">
+                  <strong>Later</strong>
+                  <span>Staff app · NFC checkout</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-panel" aria-label="Floorline architecture">
+              <div class="diagram-label">Manager UI + AI tools → HTTP API → database · later staff app + NFC</div>
+              <svg viewBox="0 0 420 280" role="img">
+                <rect x="20" y="28" width="110" height="58" rx="10" fill="#1a1a24" stroke="rgba(255,255,255,0.08)"/>
+                <text x="75" y="52" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">Manager UI</text>
+                <text x="75" y="68" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">Timeline · roster</text>
+
+                <rect x="155" y="28" width="110" height="58" rx="10" fill="#1a1a24" stroke="rgba(245,158,11,0.45)"/>
+                <text x="210" y="52" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">AI tool layer</text>
+                <text x="210" y="68" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">MCP · confirm writes</text>
+
+                <line x1="130" y1="57" x2="155" y2="57" stroke="#f59e0b" stroke-width="1.5" opacity="0.5"/>
+                <line x1="210" y1="86" x2="210" y2="118" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="75" y1="86" x2="210" y2="118" stroke="#f59e0b" stroke-width="1.5"/>
+                <text x="248" y="108" fill="#f59e0b" font-family="Inter,sans-serif" font-size="8">HTTP API</text>
+
+                <rect x="140" y="118" width="140" height="52" rx="10" fill="#1a1a24" stroke="rgba(245,158,11,0.35)"/>
+                <text x="210" y="140" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">Floorline API</text>
+                <text x="210" y="156" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">Next.js · schedule rules</text>
+
+                <line x1="210" y1="170" x2="210" y2="198" stroke="#f59e0b" stroke-width="2"/>
+
+                <rect x="130" y="198" width="160" height="52" rx="10" fill="#12121a" stroke="rgba(255,255,255,0.1)"/>
+                <text x="210" y="220" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="12" font-weight="600">Prisma / MySQL</text>
+                <text x="210" y="236" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="9">Hong Kong timezone</text>
+
+                <rect x="300" y="100" width="100" height="150" rx="12" fill="rgba(245,158,11,0.04)" stroke="rgba(245,158,11,0.28)" stroke-dasharray="5 4"/>
+                <text x="350" y="126" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="9">Later</text>
+                <text x="350" y="148" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="11" font-weight="600">Staff app</text>
+                <text x="350" y="166" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="8">mobile · caretakers</text>
+                <text x="350" y="190" text-anchor="middle" fill="#fafafa" font-family="Space Grotesk,sans-serif" font-size="11" font-weight="600">NFC tags</text>
+                <text x="350" y="208" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="8">checkout at posts</text>
+                <text x="350" y="226" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="8">→ same schedule</text>
+                <text x="350" y="244" text-anchor="middle" fill="#71717a" font-family="Inter,sans-serif" font-size="8">(planned)</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="block">
+              <h4>What is delivered</h4>
+              <ul>
+                <li><strong>Roster &amp; shifts</strong> — on duty / leave; alternate-week Saturday crews; shift hours from roster</li>
+                <li><strong>Routine templates + Fill</strong> — recurring duty recipes create dated assignment instances</li>
+                <li><strong>Day patterns</strong> — full-day / half-day boards; stage then save; mismatch warnings</li>
+                <li><strong>Timeline</strong> — day / week planner and month overview; overlap checks; undo</li>
+                <li><strong>Activities</strong> — school calendar import; prep / post / extra tasks</li>
+                <li><strong>Manager AI tools (MCP)</strong> — read and write through the HTTP API; changes require confirm</li>
+              </ul>
+            </div>
+            <div class="block">
+              <h4>Engineering approach</h4>
+              <ul>
+                <li>Schedule rules match real site practice (duty posts, coverage, leave) — manager confirms manpower changes</li>
+                <li>AI tool writes are <strong>preview, then confirm</strong> — no silent auto-scheduling of staff</li>
+                <li>AI tools call the application API only; database access stays on the server</li>
+                <li>Hong Kong timezone and calendar rules throughout</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="block">
+              <h4>AI tool layer (MCP)</h4>
+              <ul>
+                <li><strong>Read</strong> — day briefing, free staff, rearrange preview, Saturday crew, templates and boards</li>
+                <li><strong>Write</strong> — batch create / staff updates, pattern apply / remove, Fill, board save — after confirm</li>
+                <li>Site manager remains the decision-maker for duty and manpower changes</li>
+              </ul>
+            </div>
+            <div class="block">
+              <h4>Later IoT path (not shipped)</h4>
+              <ul>
+                <li><strong>Next</strong> — deploy, authentication, remote API; <strong>staff mobile app</strong> for caretaker day duty</li>
+                <li><strong>Then</strong> — <strong>NFC tags</strong> at duty posts as the main checkout / check-in method</li>
+                <li>App and NFC events update the <em>same</em> assignment schedule — software first, then field devices</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Design choices</h2>
+            <span class="meta">How the solution is shaped</span>
+          </div>
+          <div class="choices">
+            <div class="choice">
+              <div class="choice-num">01</div>
+              <div>
+                <h5>Live schedule is the system of record</h5>
+                <p>Paper duty sheets become exports. On-duty staff, post coverage, and calendar tasks share one schedule model.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">02</div>
+              <div>
+                <h5>Confirm before write</h5>
+                <p>The AI tool layer can brief and propose changes; apply only after confirm. Routine templates are not silently rewritten.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">03</div>
+              <div>
+                <h5>API boundary for AI tools</h5>
+                <p>The AI client uses Floorline’s HTTP API. Database access remains on the application server.</p>
+              </div>
+            </div>
+            <div class="choice">
+              <div class="choice-num">04</div>
+              <div>
+                <h5>Software first, then NFC / IoT</h5>
+                <p>Schedule and API are built so a staff app and NFC tags at posts can later check staff against live assignments — one system, not a separate attendance product.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 style="font-size:clamp(1.35rem,2.5vw,1.75rem);">Stack</h2>
+            <span class="meta">Technical layers</span>
+          </div>
+          <div class="stack-cols">
+            <div class="block">
+              <h4>Application (now)</h4>
+              <table class="stack-table">
+                <tbody>
+                  <tr><th>UI</th><td>Next.js · React · TypeScript</td></tr>
+                  <tr><th>Data</th><td>Prisma · MySQL</td></tr>
+                  <tr><th>Locale</th><td>Hong Kong timezone · English UI</td></tr>
+                  <tr><th>Engagement</th><td>Oct 2026 – Present · solo freelance</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="block">
+              <h4>AI tools &amp; roadmap</h4>
+              <table class="stack-table">
+                <tbody>
+                  <tr><th>MCP</th><td>Model Context Protocol SDK</td></tr>
+                  <tr><th>Interface</th><td>HTTP API · confirm before write</td></tr>
+                  <tr><th>Staff app</th><td>Mobile client for caretaker duty (later)</td></tr>
+                  <tr><th>Field path</th><td>NFC checkout at posts → same schedule (later)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      </section>
+        </section>
+
+        <section class="pane" id="skills-pane" data-pane="skills" aria-labelledby="ptab-skills">
+      <section id="skills">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Skills</h2>
+            <span class="meta">Firmware first · board · connectivity · software · AI-assisted PM</span>
+          </div>
+          <div class="skill-grid">
+            <div class="skill-block">
+              <h3>Firmware &amp; platforms</h3>
+              <p class="skill-lead">Production MCU firmware: drivers, RTOS tasks, field protocols, and version control on shipping products.</p>
+              <div class="skill-tags" aria-label="Firmware skills">
+                <span class="chip">C / C++</span>
+                <span class="chip">Python</span>
+                <span class="chip">STM32</span>
+                <span class="chip">ESP32</span>
+                <span class="chip">EFM32</span>
+                <span class="chip">PIC18</span>
+                <span class="chip">STM HAL</span>
+                <span class="chip">ESP‑IDF</span>
+                <span class="chip">FreeRTOS</span>
+                <span class="chip">Modbus / RS‑485</span>
+                <span class="chip">CAN</span>
+                <span class="chip">TCP/IP</span>
+                <span class="chip">Git</span>
+                <span class="chip">SVN</span>
+              </div>
+            </div>
+            <div class="skill-block">
+              <h3>Electronics &amp; PCB</h3>
+              <p class="skill-lead">Board-level design for MCU products: circuit, parts list, layout, prototype build. Low-voltage focus — not high-power supply design.</p>
+              <div class="skill-tags" aria-label="Electronics skills">
+                <span class="chip">MCU circuit design</span>
+                <span class="chip">Sensor / digital I/O</span>
+                <span class="chip">Schematic capture</span>
+                <span class="chip">KiCad</span>
+                <span class="chip">EasyEDA</span>
+                <span class="chip">Altium</span>
+                <span class="chip">Pulsonix</span>
+                <span class="chip">Prototype soldering</span>
+                <span class="chip">JLCPCB</span>
+                <span class="chip">Fusion 360</span>
+              </div>
+            </div>
+            <div class="skill-block">
+              <h3>Connectivity &amp; networking</h3>
+              <p class="skill-lead">Radios and links used in field and industrial products — device side and basic network planning.</p>
+              <div class="skill-tags" aria-label="Connectivity skills">
+                <span class="chip">LoRa</span>
+                <span class="chip">MQTT</span>
+                <span class="chip">Wi‑Fi</span>
+                <span class="chip">Bluetooth</span>
+                <span class="chip">Industrial Ethernet / UDP</span>
+                <span class="chip">UART / serial</span>
+                <span class="chip">IP routing</span>
+                <span class="chip">Wi‑Fi planning</span>
+              </div>
+            </div>
+            <div class="skill-block">
+              <h3>Host, API &amp; tools</h3>
+              <p class="skill-lead">PC / server side around devices: APIs, simple web UIs, databases, and Linux bridge services. Python for test and simulation tooling.</p>
+              <div class="skill-tags" aria-label="Host and software skills">
+                <span class="chip">Linux C services</span>
+                <span class="chip">REST-style APIs</span>
+                <span class="chip">MySQL</span>
+                <span class="chip">PHP / Laravel</span>
+                <span class="chip">JavaScript / React</span>
+                <span class="chip">Java</span>
+                <span class="chip">Qt / C</span>
+                <span class="chip">Python (test / sim)</span>
+                <span class="chip">LabVIEW (basic)</span>
+              </div>
+            </div>
+            <div class="skill-block skill-block-wide">
+              <h3>AI-assisted PM &amp; delivery</h3>
+              <p class="skill-lead">
+                Use <strong style="color:var(--foreground);font-weight:500;">Cursor</strong> as a working PM + engineering desk: turn customer notes into clearer requirements,
+                draft specs, and run structured sessions that pressure-test the plan before build. Same toolchain then supports
+                implementation (scaffold, debug, docs) — with human review and ownership of the final design and code.
+                Also ships product agent tools over HTTP APIs with confirm-before-write (e.g. Floorline MCP).
+              </p>
+              <div class="skill-tags" aria-label="AI-assisted PM and delivery skills">
+                <span class="chip">Cursor</span>
+                <span class="chip">Customer input → requirements</span>
+                <span class="chip">Spec draft assist</span>
+                <span class="chip">Plan challenge / review</span>
+                <span class="chip">Delivery workflow</span>
+                <span class="chip">MCP (tool servers)</span>
+                <span class="chip">Confirm before write</span>
+                <span class="chip">Own the final result</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+        </section>
+
+        <section class="pane" id="education-pane" data-pane="education" aria-labelledby="ptab-education">
+      <section id="education">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Education</h2>
+            <span class="meta">Electronic &amp; communication · Hong Kong</span>
+          </div>
+          <div class="edu-grid">
+            <article class="edu-card">
+              <h3>City University of Hong Kong</h3>
+              <p class="edu-degree">BEng Electronic &amp; Communication Engineering</p>
+              <p class="edu-meta">Sep 2019 – Aug 2022</p>
+              <p>Degree focus on electronics, communications, and signal processing — base for later MCU, radio, and host-side product work.</p>
+              <div class="edu-highlight">
+                <strong>Highlight project</strong>
+                <p>DSP: angle-of-arrival location tracking with a microphone array — Python simulation plus small-scale hardware validation.</p>
+                <div class="skill-tags" aria-label="CityU project topics">
+                  <span class="chip">DSP</span>
+                  <span class="chip">Python simulation</span>
+                  <span class="chip">Microphone array</span>
+                  <span class="chip">Hardware validation</span>
+                </div>
+              </div>
+            </article>
+            <article class="edu-card">
+              <h3>HKIVE (Tsing Yi)</h3>
+              <p class="edu-degree">Higher Diploma, Telecommunications &amp; Networking</p>
+              <p class="edu-meta">Sep 2017 – Aug 2019</p>
+              <p>Foundation in networking, telecoms, and systems — useful later for edge-to-host connectivity and field IoT links.</p>
+              <div class="edu-highlight">
+                <strong>Focus areas</strong>
+                <p>Telecoms fundamentals, IP networking, and systems practice that support gateway and cloud-adjacent work.</p>
+                <div class="skill-tags" aria-label="HKIVE topics">
+                  <span class="chip">Telecommunications</span>
+                  <span class="chip">Networking</span>
+                  <span class="chip">Systems</span>
+                  <span class="chip">IP / routing basics</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+        </section>
+
+        <section class="pane" id="contact-pane" data-pane="contact" aria-labelledby="ptab-contact">
+      <section id="contact">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Contact</h2>
+            <span class="meta">Hong Kong · freelance · open to opportunities</span>
+          </div>
+          <div class="contact-card">
+            <h3>Shane Li · 李國誠</h3>
+            <p>Embedded Firmware / Systems Engineer — happy to discuss product ownership, project engineering, or firmware roles.</p>
+            <div class="links">
+              <a href="mailto:samuelxx100799@gmail.com">samuelxx100799@gmail.com</a>
+              <a href="https://linkedin.com/in/shane-lks/" rel="noopener" target="_blank">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+      </section>
+        </section>
+
+      </div>
+
+      <div class="deck-chrome" aria-label="Section navigation">
+        <button type="button" class="deck-nav-btn" id="deck-prev">
+          <span class="nav-dir">← Prev</span>
+          <span class="nav-name" id="deck-prev-label">—</span>
+        </button>
+        <div class="deck-mid">
+          <div class="deck-mid-label"><strong id="deck-step">1 / 6</strong> · swipe</div>
+          <div class="deck-dots" id="deck-dots" role="tablist" aria-label="Section position"></div>
+        </div>
+        <button type="button" class="deck-nav-btn next" id="deck-next">
+          <span class="nav-dir">Next →</span>
+          <span class="nav-name" id="deck-next-label">Experience</span>
+        </button>
+      </div>
+    </main>
+    <footer class="site-foot">
+      <div class="wrap footer-inner">
+        <span>© <span id="y"></span> Shane Li (李國誠) · NDA-safe case studies</span>
+        <span><a href="#projects">Projects</a> · Minimalist Dark</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById("y").textContent = new Date().getFullYear();
+
+    (function () {
+      var deck = document.getElementById("deck");
+      var panes = ["about", "experience", "work", "skills", "education", "contact"];
+      var caseHashes = { daq: 1, panel: 1, cal: 1, sennet: 1, floorline: 1 };
+      var paneEls = panes.map(function (id) {
+        return document.querySelector('.pane[data-pane="' + id + '"]');
+      });
+      var labels = {
+        about: "About",
+        experience: "Experience",
+        work: "Case Study",
+        skills: "Skills",
+        education: "Education",
+        contact: "Contact"
+      };
+      var dots = document.getElementById("deck-dots");
+      var prevBtn = document.getElementById("deck-prev");
+      var nextBtn = document.getElementById("deck-next");
+      var prevLabel = document.getElementById("deck-prev-label");
+      var nextLabel = document.getElementById("deck-next-label");
+      var stepLabel = document.getElementById("deck-step");
+      var coach = document.getElementById("deck-coach");
+      var edgeLeft = document.getElementById("edge-left");
+      var edgeRight = document.getElementById("edge-right");
+      var index = 0;
+      var lock = false;
+
+      panes.forEach(function (id, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "deck-dot";
+        b.setAttribute("aria-label", "Go to " + labels[id]);
+        b.addEventListener("click", function () { go(i, true); });
+        dots.appendChild(b);
+      });
+
+      function syncChrome() {
+        var selectedTab = null;
+        document.querySelectorAll(".primary-tab").forEach(function (t) {
+          var on = t.getAttribute("data-pane") === panes[index];
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          if (on) selectedTab = t;
+        });
+        if (selectedTab && selectedTab.scrollIntoView) {
+          try {
+            selectedTab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          } catch (e) {
+            selectedTab.scrollIntoView(false);
+          }
+        }
+        Array.prototype.forEach.call(dots.children, function (d, i) {
+          d.setAttribute("aria-current", i === index ? "true" : "false");
+        });
+        prevBtn.disabled = index <= 0;
+        nextBtn.disabled = index >= panes.length - 1;
+        prevLabel.textContent = index > 0 ? labels[panes[index - 1]] : "Start";
+        nextLabel.textContent = index < panes.length - 1 ? labels[panes[index + 1]] : "End";
+        stepLabel.textContent = (index + 1) + " / " + panes.length;
+        prevBtn.setAttribute("aria-label", index > 0 ? "Previous: " + labels[panes[index - 1]] : "No previous section");
+        nextBtn.setAttribute("aria-label", index < panes.length - 1 ? "Next: " + labels[panes[index + 1]] : "No next section");
+        if (edgeLeft) edgeLeft.hidden = index <= 0;
+        if (edgeRight) edgeRight.hidden = index >= panes.length - 1;
+        var hitL = document.getElementById("edge-hit-left");
+        var hitR = document.getElementById("edge-hit-right");
+        if (hitL) {
+          hitL.disabled = index <= 0;
+          hitL.setAttribute("aria-label", index > 0 ? "Previous: " + labels[panes[index - 1]] : "No previous section");
+        }
+        if (hitR) {
+          hitR.disabled = index >= panes.length - 1;
+          hitR.setAttribute("aria-label", index < panes.length - 1 ? "Next: " + labels[panes[index + 1]] : "No next section");
+        }
+        var hash = panes[index] === "about" ? "about" : panes[index];
+        if (location.hash.slice(1) !== hash && !caseHashes[location.hash.slice(1)]) {
+          history.replaceState(null, "", "#" + hash);
+        }
+      }
+
+      function dismissCoach() {
+        if (coach) coach.hidden = true;
+        try { sessionStorage.setItem("portfolio-deck-coach", "1"); } catch (e) {}
+      }
+
+      try {
+        if (sessionStorage.getItem("portfolio-deck-coach") === "1" && coach) coach.hidden = true;
+      } catch (e) {}
+
+      setTimeout(dismissCoach, 5200);
+      deck.addEventListener("scroll", dismissCoach, { passive: true, once: true });
+      prevBtn.addEventListener("click", dismissCoach);
+      nextBtn.addEventListener("click", dismissCoach);
+
+      function go(i, smooth) {
+        if (i < 0 || i >= panes.length) return;
+        index = i;
+        var el = paneEls[i];
+        if (!el) return;
+        lock = true;
+        el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "start", block: "nearest" });
+        syncChrome();
+        setTimeout(function () {
+          lock = false;
+          updateBackToTabs();
+        }, smooth ? 420 : 50);
+      }
+
+      function nearestIndex() {
+        var left = deck.scrollLeft;
+        var w = deck.clientWidth || 1;
+        return Math.round(left / w);
+      }
+
+      deck.addEventListener("scroll", function () {
+        if (lock) return;
+        var i = nearestIndex();
+        if (i !== index && i >= 0 && i < panes.length) {
+          index = i;
+          syncChrome();
+        }
+      }, { passive: true });
+
+      document.querySelectorAll(".primary-tab").forEach(function (t) {
+        t.addEventListener("click", function () {
+          var id = t.getAttribute("data-pane");
+          go(panes.indexOf(id), true);
+        });
+      });
+
+      document.querySelectorAll("[data-go-pane]").forEach(function (el) {
+        el.addEventListener("click", function (e) {
+          e.preventDefault();
+          go(panes.indexOf(el.getAttribute("data-go-pane")), true);
+        });
+      });
+
+      prevBtn.addEventListener("click", function () { go(index - 1, true); });
+      nextBtn.addEventListener("click", function () { go(index + 1, true); });
+
+      var hitLeft = document.getElementById("edge-hit-left");
+      var hitRight = document.getElementById("edge-hit-right");
+      if (hitLeft) hitLeft.addEventListener("click", function () { go(index - 1, true); });
+      if (hitRight) hitRight.addEventListener("click", function () { go(index + 1, true); });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+        if (e.key === "ArrowRight" || e.key === "PageDown") {
+          e.preventDefault();
+          go(index + 1, true);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          go(index - 1, true);
+        }
+      });
+
+      /* Case studies inside Work pane */
+      var casePanels = ["daq", "panel", "cal", "sennet", "floorline"];
+
+      function showCase(id) {
+        if (!caseHashes[id]) id = "daq";
+        casePanels.forEach(function (pid) {
+          var panel = document.getElementById(pid);
+          var tab = document.getElementById("tab-" + pid);
+          if (!panel || !tab) return;
+          var on = pid === id;
+          panel.hidden = !on;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        history.replaceState(null, "", "#" + id);
+      }
+
+      function scrollWorkToCases() {
+        var workPane = document.querySelector('.pane[data-pane="work"]');
+        var sticky = document.getElementById("cases-sticky") || document.getElementById("cases-tabs-anchor") || document.getElementById("cases");
+        if (!workPane || !sticky) return;
+        var paneRect = workPane.getBoundingClientRect();
+        var targetRect = sticky.getBoundingClientRect();
+        /* Align sticky bar flush to the top of the Work pane */
+        workPane.scrollTop += targetRect.top - paneRect.top;
+      }
+
+      function updateBackToTabs() {
+        var btn = document.getElementById("back-to-tabs");
+        var workPane = document.querySelector('.pane[data-pane="work"]');
+        var anchor = document.getElementById("cases-tabs-anchor");
+        if (!btn || !workPane || !anchor) return;
+        var onWork = panes[index] === "work";
+        if (!onWork) {
+          btn.classList.remove("is-visible");
+          return;
+        }
+        var paneRect = workPane.getBoundingClientRect();
+        var anchorRect = anchor.getBoundingClientRect();
+        var scrolledPast = anchorRect.bottom < paneRect.top + 48;
+        btn.classList.toggle("is-visible", scrolledPast);
+      }
+
+      function openCaseStudy(id, scrollToCase) {
+        go(panes.indexOf("work"), true);
+        showCase(id);
+        if (scrollToCase) {
+          setTimeout(scrollWorkToCases, 380);
+          setTimeout(function () {
+            scrollWorkToCases();
+            updateBackToTabs();
+          }, 520);
+        }
+      }
+
+      document.querySelectorAll(".cases-tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          go(panes.indexOf("work"), false);
+          showCase(tab.getAttribute("data-panel"));
+          scrollWorkToCases();
+          updateBackToTabs();
+        });
+      });
+
+      document.querySelectorAll("[data-open-case]").forEach(function (el) {
+        function activate(e) {
+          var id = el.getAttribute("data-open-case");
+          if (!caseHashes[id]) return;
+          if (e) e.preventDefault();
+          openCaseStudy(id, true);
+        }
+        el.addEventListener("click", activate);
+        el.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            activate(e);
+          }
+        });
+      });
+
+      var backBtn = document.getElementById("back-to-tabs");
+      if (backBtn) {
+        backBtn.addEventListener("click", function () {
+          scrollWorkToCases();
+          updateBackToTabs();
+        });
+      }
+
+      var workPaneEl = document.querySelector('.pane[data-pane="work"]');
+      if (workPaneEl) {
+        workPaneEl.addEventListener("scroll", updateBackToTabs, { passive: true });
+      }
+
+      function fromHash() {
+        var h = (location.hash || "#about").slice(1);
+        if (caseHashes[h]) {
+          go(panes.indexOf("work"), false);
+          showCase(h);
+          setTimeout(function () {
+            scrollWorkToCases();
+            updateBackToTabs();
+          }, 50);
+          return;
+        }
+        if (h === "projects" || h === "cases") h = "work";
+        if (h === "experience-pane") h = "experience";
+        if (h === "skills-pane") h = "skills";
+        if (h === "education-pane") h = "education";
+        if (h === "contact-pane") h = "contact";
+        var i = panes.indexOf(h);
+        if (i < 0) i = 0;
+        go(i, false);
+        if (h === "work") showCase("daq");
+        updateBackToTabs();
+      }
+
+      window.addEventListener("hashchange", fromHash);
+      fromHash();
+    })();
+  </script>
+</body>
+</html>
