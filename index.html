@@ -44,8 +44,8 @@
 
       --max: 72rem;
       --ease: ease-out;
-      /* tiny.host (and similar) share bar — set to 0px when self-hosting */
-      --host-banner: 3.5rem;
+      /* tiny.host (and similar) share bar — 0 on self-hosting; raised in <head> when on tiny.host */
+      --host-banner: 0px;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1992,6 +1992,14 @@
     }
 
   </style>
+  <script>
+    (function () {
+      var host = location.hostname;
+      if (host === "tiny.host" || host.endsWith(".tiny.host")) {
+        document.documentElement.style.setProperty("--host-banner", "3.5rem");
+      }
+    })();
+  </script>
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
